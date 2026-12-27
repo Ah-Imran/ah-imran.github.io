@@ -48,40 +48,40 @@ window.CONTENT = {
   ],
 
   /* TYPES OF WORK. Each one is a card in Project Portfolio and opens its own page with up to three courses.
-     id: the page address (#work-storyline). label: a few words under the title (optional). tone: "navy", "blue" or "ice".
+     id: the page address (#work-storyline). label: the second half of the title. scene: the cover picture (about: two lines on the card). tone: "navy", "blue" or "ice".
      action: the text on the preview button.
      To add a course, put a block inside "courses":
        { title: "Course title", about: "A short summary.", computer: "assets/projects/my-course/computer.webp", phone: "assets/projects/my-course/phone.webp", link: "https://..." }
      phone and link are optional. Use image: "assets/projects/my-course.webp" in place of computer for one full picture. */
   sampleSpaces: false, /* true shows empty course spaces, for planning only. A type without a course has no button. */
   types: [
-    { id: "storyline", title: "Articulate Storyline", label: "Interactive Learning", art: "player", tone: "ice", action: "Preview Course",
-      about: "Custom modules with interactions, quizzes, and clear navigation, so learners take part instead of only reading.",
+    { id: "storyline", title: "Articulate Storyline", label: "Interactive Learning", art: "player", scene: "assets/covers/storyline.webp", tone: "ice", action: "Preview Course",
+      about: "Learners answer questions, make choices, and get feedback at every step, with custom quizzes, triggers, and SCORM tracking.",
       courses: [] },
-    { id: "rise", title: "Articulate Rise", label: "Microlearning", art: "phone", tone: "blue", action: "Preview Course",
-      about: "Short, focused lessons that work well on a computer, a tablet, or a phone.",
+    { id: "rise", title: "Articulate Rise", label: "Microlearning", art: "phone", scene: "assets/covers/rise.webp", tone: "blue", action: "Preview Course",
+      about: "Short lessons that teach one skill at a time, with flip cards, sorting, and quizzes.",
       courses: [
         { title: "Effective Techniques for Handling Sales Objections",
           about: "Many sales conversations stop at “I’m not interested.” In four short lessons, learners explore common objections, find the real concern behind them, and practise their replies in a sales call scenario.",
           link: "https://ah-imran.github.io/courses/sales-objections/",
           computer: "assets/projects/sales-objections/computer.webp", phone: "assets/projects/sales-objections/phone.webp", tone: "ice" }
       ] },
-    { id: "instructor", title: "Instructor Course", label: "Practical Demonstration", art: "chat", tone: "navy", action: "Preview Course",
-      about: "Instructor-led courses that show a skill step by step, ready for learners to try it themselves.",
+    { id: "instructor", title: "Instructor Course", label: "Practical Demonstration", art: "chat", scene: "assets/covers/instructor.webp", tone: "navy", action: "Preview Course",
+      about: "The instructor shows each step first, then learners practise the skill themselves.",
       courses: [] },
-    { id: "video", title: "Video Course", art: "play", tone: "ice", action: "Watch Video",
-      about: "Narrated lessons where slides, voiceover, and on-screen text work together.",
+    { id: "video", title: "Video Course", label: "Narrated Lessons", art: "play", scene: "assets/covers/video.webp", tone: "ice", action: "Watch Video",
+      about: "Course scripts turned into narrated videos, with clear slides, captions, and voiceover.",
       courses: [] },
-    { id: "design", title: "Visual & UI/UX Design", art: "window", tone: "navy", action: "View Design",
-      about: "Interface layouts, visual assets, and supporting design work that keep learning clear and easy to follow.",
+    { id: "design", title: "Visual & UI/UX Design", label: "Course Visuals", art: "window", scene: "assets/covers/design.webp", tone: "navy", action: "View Design",
+      about: "Clean layouts, illustrations, and interfaces that make each screen easy to follow.",
       courses: [
         { title: "Upwit Learning Dashboard",
           about: "A concept LMS dashboard. Learners choose how much time they have, and it plans what to study next from deadlines, quiz results, and course order. It works on a computer, a tablet, or a phone, in light and dark themes.",
-          link: "projects/upwit/", action: "Open Live Demo",
+          link: "https://ah-imran.github.io/projects/upwit/", action: "Open Live Demo",
           computer: "assets/projects/upwit/computer.webp", phone: "assets/projects/upwit/phone.webp", tone: "ice" },
         { title: "Upwit Logo & Design System",
           about: "The brand behind the dashboard. The custom logo turns the letter U into a learner with a raised hand, and the design system covers colours, type, icons, components, and layouts.",
-          link: "projects/upwit/brand.html",
+          link: "https://ah-imran.github.io/projects/upwit/brand.html",
           image: "assets/projects/upwit/brand.webp" }
       ] }
   ],
