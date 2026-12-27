@@ -7,7 +7,7 @@
   /* ---- Render ---- */
   const P = C.profile, pic = `<img src="${UI.esc(P.photo)}" alt="Akbor Hussain Imran">`;
   put("me", pic); put("face", pic.replace(/alt="[^"]*"/, 'alt=""'));
-  put("do-list", C.whatIDo.map(UI.card).join(""));
+  put("do-list", C.whatIDo.map(UI.pane).join(""));
   put("focus", UI.strip(C.focus));
   put("deck", C.services.map(UI.service).join(""));
   put("dots", C.services.map((s, i) => `<button type="button" data-i="${i}" aria-label="${UI.esc(s.title)}"></button>`).join(""));
@@ -60,6 +60,17 @@
   /* ---- Tiles light up under the pointer ---- */
   if (!calm && matchMedia("(hover: hover)").matches)
     document.addEventListener("pointermove", e => { const t = e.target.closest?.(".tile"); if (!t) return; const b = t.getBoundingClientRect(); t.style.setProperty("--x", e.clientX - b.left + "px"); t.style.setProperty("--y", e.clientY - b.top + "px"); });
+
+  /* ---- What I Do: one open panel. Point, tap, or press Enter on another to open it ---- */
+  {
+    const panes = [...$("do-list").children]; let wait;
+    const open = p => panes.forEach(x => { x.classList.toggle("on", x === p); x.querySelector("button").setAttribute("aria-expanded", x === p); });
+    panes.forEach(p => {
+      p.addEventListener("click", () => { clearTimeout(wait); open(p); });
+      p.addEventListener("pointerenter", e => { clearTimeout(wait); if (e.pointerType === "mouse" && innerWidth > 1000) wait = setTimeout(open, 90, p); });
+      p.addEventListener("pointerleave", () => clearTimeout(wait));
+    });
+  }
 
   /* ---- Services: a deck of cards. It moves by itself; arrows, dots, keys, swipe, or a click on any card work too ---- */
   {
