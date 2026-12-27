@@ -3,16 +3,22 @@ window.UI = (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   const obj = (name, cls = "") => `<img class="obj ${cls}" src="assets/3d/${esc(name)}.webp" alt="" loading="${cls ? "eager" : "lazy"}">`;
   const cover = p => p.computer ? `<span class="cover duo ${esc(p.tone || "ice")}"><img class="pc" src="${esc(p.computer)}" alt="">${p.phone ? `<img class="ph" src="${esc(p.phone)}" alt="">` : ""}</span>` : p.image ? `<span class="cover"><img class="shot" src="${esc(p.image)}" alt=""></span>` : `<span class="cover ${esc(p.tone || "navy")}">${obj(p.art || "player")}</span>`;
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   return {
     esc, obj,
     strip: items => { const ul = h => `<ul${h}>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`; return ul("") + ul(' aria-hidden="true"').repeat(2); },
-    filter: (c, i) => `<button type="button" data-cat="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`,
-    project: (p, i) => `<article class="work" style="view-transition-name:p${i}"><div class="open" data-i="${i}">${cover(p)}</div><h3>${esc(p.title)}</h3><p class="kind">${esc(p.about)}</p><button class="see" type="button" data-i="${i}">View Project<span class="sr">: ${esc(p.title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></article>`,
-    projectDetail(p) {
-      const list = (title, items) => items?.length ? `<h4>${title}</h4><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
-      return `${cover(p)}<div class="detail"><h3 id="dlg-title">${esc(p.title)}</h3><p>${esc(p.more || p.about)}</p>${list("What Learners Do", p.points)}${p.screens?.length ? `<div class="screens">${p.screens.map(s => `<figure><img src="${esc(s.src)}" alt="" loading="lazy"><span>${esc(s.text)}</span></figure>`).join("")}</div>` : ""}</div>`;
+    /* A type of work: only the picture and the button open its page */
+    type: (t, open) => `<article class="work">${open ? `<a class="open" href="#work-${esc(t.id)}" tabindex="-1" aria-hidden="true">${cover(t)}</a>` : cover(t)}<h3>${esc(t.title)}</h3>${t.label ? `<p class="sub">${esc(t.label)}</p>` : ""}<p>${esc(t.about)}</p>${open ? `<a class="see" href="#work-${esc(t.id)}">View Work<span class="sr">: ${esc(t.title)}</span>${arrow}</a>` : ""}</article>`,
+    /* The page of one type: tabs, a short introduction, then one section for each course */
+    typePage(t, types, spaces) {
+      const list = t.courses.slice(0, 3), n = list.length;
+      while (spaces && list.length < 3) list.push(null);
+      return `<div class="tabs-bar"><a class="btn ghost go-back" href="#portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All Work</a><div class="tabs" role="navigation" aria-label="Types of work">${(types.length > 1 ? types : []).map(x => `<a href="#work-${esc(x.id)}"${x === t ? ' aria-current="page"' : ""}>${esc(x.title)}</a>`).join("")}</div></div>
+        <header class="type-head"><div><h2 id="type-title" tabindex="-1">${esc(t.title)}</h2>${t.label ? `<p class="sub">${esc(t.label)}</p>` : ""}<p class="lead">${esc(t.about)}</p></div>${obj(t.art, "big")}</header>
+        ${n < list.length ? `<p class="spaces">Sample page: ${n ? "the empty spaces are" : "these three spaces are"} waiting for your courses.</p>` : ""}
+        ${list.map(c => c ? `<article class="course">${cover(c)}<div><h3>${esc(c.title)}</h3><p>${esc(c.about)}</p>${c.link ? `<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.action || t.action)}<span class="sr">: ${esc(c.title)} (opens in a new tab)</span></a>` : ""}</div></article>`
+          : `<article class="course empty">${cover({ art: t.art, tone: "navy" })}<div><h3>Course Title</h3><p>Your short summary goes here: who the course is for, what learners do, and what they can do afterwards.</p><span class="btn ghost">${esc(t.action)}</span></div></article>`).join("")}`;
     },
-    category: c => `<article class="work">${cover(c)}<h3>${esc(c.title)}</h3><p>${esc(c.about)}</p></article>`,
     role: r => `<li><span>${esc(r.dates)}</span><div><h3>${esc(r.title)}</h3><p class="place">${esc(r.place)}</p><p>${esc(r.about)}</p></div></li>`,
     step: (s, i) => `<li style="--i:${i}"><span class="pin">${obj(s.art)}</span><h3>${i + 1}. ${esc(s.title)}</h3><p>${esc(s.about)}</p></li>`,
     pane: (s, i) => `<article class="pane${i ? "" : " on"}">${obj(s.art)}<h3><button type="button" aria-expanded="${!i}" aria-controls="do-${i}">${esc(s.title)}</button></h3><div class="about-it" id="do-${i}"><p>${esc(s.about)}</p></div></article>`,

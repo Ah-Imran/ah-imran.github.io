@@ -47,32 +47,34 @@ window.CONTENT = {
     { title: "AI & Video Tools", items: ["AI-powered content writing", "Synthesia", "HeyGen", "AI-assisted production tools"] }
   ],
 
-  /* Types of work. Each one is shown as a card until it has a real project in the list below. tone: "navy", "blue" or "ice" */
-  categories: [
-    { title: "Corporate & Workplace Training", art: "cone", tone: "ice", about: "Workplace learning and compliance-related course development, including health and safety topics." },
-    { title: "Interactive eLearning Modules", art: "cursor", tone: "blue", about: "Storyline, Rise, and Genially modules with interactions, quizzes, navigation, and learner engagement." },
-    { title: "Canva Course Design", art: "layers", tone: "navy", about: "Visually structured courses developed from scripts, audio, or supplied learning content." },
-    { title: "SCORM & LMS Projects", art: "chart", tone: "navy", about: "Packaged course delivery with attention to LMS tracking and learner progress." },
-    { title: "Visual & UI/UX Design", art: "phone", tone: "blue", about: "Interface layouts, visual assets, and supporting design work." }
-  ],
-
-  /* YOUR REAL PROJECTS. Copy one block for each project. "cat" must be a title from the list above.
-     about: one or two sentences for the card. more: extra text for the details window (optional).
-     computer and phone: screenshots for the cover. Or use image: "assets/my-project.jpg" for one picture.
-     points, screens and link are optional. link: where the course opens from the "Preview Course" button. */
-  projects: [
-    { title: "Effective Techniques for Handling Sales Objections", cat: "Corporate & Workplace Training",
-      about: "A four-lesson Rise 360 course that helps sales teams listen to objections, respond with confidence, and keep the conversation moving.",
-      more: "Many sales conversations stop at “I’m not interested.” This course treats that moment as a starting point. Learners explore five common objections, find the real concern behind them, and practise their replies in realistic situations.",
-      points: ["Follow a customer conversation in a phone chat", "Choose replies in a sales call scenario", "Sort feedback cards and get instant feedback", "Flip, slide, and expand cards to explore each technique"],
-      screens: [
-        { src: "assets/projects/sales-objections/curiosity.webp", text: "Illustrated technique" },
-        { src: "assets/projects/sales-objections/chat.webp", text: "Phone chat" },
-        { src: "assets/projects/sales-objections/sorting.webp", text: "Sorting activity" },
-        { src: "assets/projects/sales-objections/cards.webp", text: "Flip cards" }
-      ],
-      link: "https://ah-imran.github.io/courses/sales-objections/",
-      computer: "assets/projects/sales-objections/computer.webp", phone: "assets/projects/sales-objections/phone.webp", tone: "ice" }
+  /* TYPES OF WORK. Each one is a card in Project Portfolio and opens its own page with up to three courses.
+     id: the page address (#work-storyline). label: a few words under the title (optional). tone: "navy", "blue" or "ice".
+     action: the text on the preview button.
+     To add a course, put a block inside "courses":
+       { title: "Course title", about: "A short summary.", computer: "assets/projects/my-course/computer.webp", phone: "assets/projects/my-course/phone.webp", link: "https://..." }
+     phone and link are optional. Use image: "assets/projects/my-course.webp" in place of computer for one full picture. */
+  sampleSpaces: false, /* true shows empty course spaces, for planning only. A type without a course has no button. */
+  types: [
+    { id: "storyline", title: "Articulate Storyline", label: "Interactive Learning", art: "player", tone: "ice", action: "Preview Course",
+      about: "Custom modules with interactions, quizzes, and clear navigation, so learners take part instead of only reading.",
+      courses: [] },
+    { id: "rise", title: "Articulate Rise", label: "Microlearning", art: "phone", tone: "blue", action: "Preview Course",
+      about: "Short, focused lessons that work well on a computer, a tablet, or a phone.",
+      courses: [
+        { title: "Effective Techniques for Handling Sales Objections",
+          about: "Many sales conversations stop at “I’m not interested.” In four short lessons, learners explore common objections, find the real concern behind them, and practise their replies in a sales call scenario.",
+          link: "https://ah-imran.github.io/courses/sales-objections/",
+          computer: "assets/projects/sales-objections/computer.webp", phone: "assets/projects/sales-objections/phone.webp", tone: "ice" }
+      ] },
+    { id: "instructor", title: "Instructor Course", label: "Practical Demonstration", art: "chat", tone: "navy", action: "Preview Course",
+      about: "Instructor-led courses that show a skill step by step, ready for learners to try it themselves.",
+      courses: [] },
+    { id: "video", title: "Video Course", art: "play", tone: "ice", action: "Watch Video",
+      about: "Narrated lessons where slides, voiceover, and on-screen text work together.",
+      courses: [] },
+    { id: "design", title: "Visual & UI/UX Design", art: "window", tone: "navy", action: "View Design",
+      about: "Interface layouts, visual assets, and supporting design work that keep learning clear and easy to follow.",
+      courses: [] }
   ],
 
   process: [

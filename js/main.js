@@ -134,31 +134,30 @@
   const parts = [...document.querySelectorAll("main section")], up = $("up"), narrow = matchMedia("(max-width: 1180px)"); let tick = 0, was = 0;
   const place = () => { tick = 0; const y = scrollY, end = y + innerHeight > document.documentElement.scrollHeight - 40, line = innerHeight * .46;
     let here = parts[0]; for (const s of parts) if (s.offsetHeight && s.getBoundingClientRect().top <= line) here = s;
-    const id = end ? "contact" : here.id === "what-i-do" ? "home" : here.id;
+    const id = document.body.classList.contains("on-type") ? "portfolio" : end ? "contact" : here.id === "what-i-do" ? "home" : here.id;
     nav.querySelectorAll("a").forEach(a => a.hash === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
     if (y < innerHeight * .7) up.classList.remove("show"); else if (!narrow.matches || end || y < was - 4) up.classList.add("show"); else if (y > was + 4) up.classList.remove("show");
     was = y; };
   ["scroll", "resize"].forEach(n => addEventListener(n, () => { tick ||= requestAnimationFrame(place); }, { passive: true })); place();
 
-  /* ---- Portfolio: real projects first, then a card for each type of work without one. Filters appear from two types ---- */
-  if (!C.projects.length) {
-    put("grid", C.categories.map(UI.category).join(""));
-  } else {
-    const all = "All Work", has = c => C.projects.some(p => p.cat === c.title), used = C.categories.filter(has).map(c => c.title);
-    const draw = cat => put("grid", C.projects.map((p, i) => cat === all || p.cat === cat ? UI.project(p, i) : "").join("") + (cat === all ? C.categories.filter(c => !has(c)).map(UI.category).join("") : ""));
-    if (used.length > 1) put("filters", [all, ...used].map(UI.filter).join(""));
-    draw(all);
-    $("filters").addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      $("filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      const go = () => draw(b.dataset.cat);
-      document.startViewTransition && !calm ? document.startViewTransition(go) : go();
-    });
-    const dlg = $("dlg");
-    $("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if (c) { const p = C.projects[c.dataset.i]; put("dlg-body", UI.projectDetail(p)); $("d-open").hidden = !p.link; if (p.link) $("d-open").href = p.link; dlg.showModal(); dlg.scrollTop = 0; } });
-    $("d-close").addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", e => e.target === dlg && dlg.close());
-  }
+  /* ---- Portfolio: a card for each type of work. Its page opens in place at #work-<id>, so Back and shared links work ---- */
+  const ready = t => C.sampleSpaces || t.courses.length > 0, types = C.types.filter(ready), name = document.title, root = document.body;
+  put("grid", C.types.map(t => UI.type(t, ready(t))).join(""));
+  let from = null; /* where the visitor was on the home page */
+  const jump = y => scrollTo({ top: y, behavior: "instant" });
+  const route = first => {
+    const t = types.find(t => location.hash === "#work-" + t.id), was = root.classList.contains("on-type");
+    if (!t && !was) return;
+    const show = () => {
+      root.classList.toggle("on-type", !!t); $("type").hidden = !t; document.title = t ? `${t.title} | ${name}` : name;
+      if (t) { put("type", UI.typePage(t, types, C.sampleSpaces)); const bar = $("type").querySelector(".tabs"), on = bar.querySelector("[aria-current]"); if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 60; jump(0); if (first !== true) $("type-title").focus({ preventScroll: true }); }
+      else { const part = document.getElementById(location.hash.slice(1)); if (from !== null && (!location.hash || location.hash === "#portfolio")) jump(from); else if (part) part.scrollIntoView({ behavior: "instant" }); else jump(0); from = null; }
+      place();
+    };
+    document.startViewTransition && !calm && first !== true ? document.startViewTransition(show) : show();
+  };
+  $("grid").addEventListener("click", e => { if (e.target.closest("a")) from = scrollY; });
+  addEventListener("hashchange", route); route(true);
 
   /* ---- Client reviews: the rows drift on their own (CSS). The button stops and starts them ---- */
   $("hush").addEventListener("click", e => { const off = $("reviews").classList.toggle("off"); e.currentTarget.classList.toggle("off", off); e.currentTarget.setAttribute("aria-label", off ? "Move the reviews" : "Pause the moving reviews"); });
