@@ -114,16 +114,16 @@ h1 span:first-child{color:transparent;background:linear-gradient(115deg,#ea580c,
 .work{display:block;padding:0;border:0;background:none;text-align:left;border-radius:var(--r)}
 .work:first-child:nth-last-child(odd){grid-column:1/-1}.work:first-child:nth-last-child(odd) .cover{aspect-ratio:2.200}
 .cover{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:var(--r);aspect-ratio:1.450;transition:border-radius .6s var(--ease)}
-.cover .obj{position:absolute;inset:13% 18%;width:64%;height:74%;object-fit:contain;transition:transform .9s var(--ease)}.work:hover .obj{transform:translateY(-3%) rotate(-5deg) scale(1.090)}.work:hover .cover{border-radius:56px}
+.cover .obj{position:absolute;inset:13% 18%;width:64%;height:74%;object-fit:contain;transition:transform .9s var(--ease)}.work .cover:hover .obj{transform:translateY(-3%) rotate(-5deg) scale(1.090)}.work .cover:hover{border-radius:56px}
 .cover.navy{background:radial-gradient(90% 100% at 50% 110%,#b5430a,#3c1c10 55%,#15151d)}
 .cover.blue{background:radial-gradient(90% 100% at 50% 0,#ffa860,#f0640f 60%,#cf4907)}
 .cover.ice{background:radial-gradient(100% 110% at 50% 0,#fff,#ffe6d3 55%,#ffb582)}
 .cover .shot{width:100%;height:100%;object-fit:cover}
 .duo::before{content:"";position:absolute;width:62%;aspect-ratio:1;right:-9%;top:22%;border-radius:50%;background:linear-gradient(150deg,#f4701f,#c94606)}
 .duo img{position:absolute;transition:transform .9s var(--ease)}.duo .pc{left:7%;top:12%;width:67%;border:clamp(5px,.7vw,9px) solid #14151e;border-radius:clamp(12px,1.600vw,22px);box-shadow:0 30px 60px rgb(90 30 0/.32)}.duo .ph{right:9.500%;top:23%;width:19.500%;border:clamp(4px,.6vw,8px) solid #14151e;border-radius:clamp(14px,2.200vw,30px);box-shadow:0 30px 50px rgb(60 20 0/.45)}
-.work:hover .pc{transform:translateY(-2%)}.work:hover .ph{transform:translateY(-5%)}
-.see{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:12px 22px;border-radius:14px;background:var(--act);color:#fff;font-weight:600;transition:background .2s}.work:hover .see{background:#d94e09}.see svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}.work:hover .see svg{transform:translateX(4px)}
-.work strong{display:block;margin-top:20px;font-size:clamp(20px,2vw,27px);font-weight:600;letter-spacing:-.03em;line-height:1.15}.kind{display:block;margin-top:8px;max-width:62ch;color:var(--soft)}
+.work .cover:hover .pc{transform:translateY(-2%)}.work .cover:hover .ph{transform:translateY(-5%)}
+.see{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:12px 22px;border:0;border-radius:14px;background:var(--act);color:#fff;font-weight:600;transition:background .2s}.see:hover{background:#d94e09}.see svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}.see:hover svg{transform:translateX(4px)}
+.work .kind{max-width:62ch}
 dialog{width:min(860px,100vw - 28px);max-height:calc(100dvh - 28px);padding:0;border:0;border-radius:36px;background:var(--tile);color:var(--text);overflow:auto}
 dialog::backdrop{background:rgb(5 6 11/.8);backdrop-filter:blur(8px)}
 dialog .cover{border-radius:0;aspect-ratio:1.900}
@@ -185,7 +185,7 @@ fieldset{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:
 
 /* ---------- Cursor: the browser's own, redrawn in the theme, so it never lags ---------- */
 html,.svc[data-side="0"]{cursor:url(../assets/cursor/arrow.png) 3 3,auto;cursor:image-set(url(../assets/cursor/arrow.png) 1x,url(../assets/cursor/arrow-2x.png) 2x) 3 3,auto}
-a,button,label,.svc:not([data-side="0"]),.chat.fold header{cursor:url(../assets/cursor/point.png) 11 2,pointer;cursor:image-set(url(../assets/cursor/point.png) 1x,url(../assets/cursor/point-2x.png) 2x) 11 2,pointer}
+a,button,label,.work .open,.svc:not([data-side="0"]),.chat.fold header{cursor:url(../assets/cursor/point.png) 11 2,pointer;cursor:image-set(url(../assets/cursor/point.png) 1x,url(../assets/cursor/point-2x.png) 2x) 11 2,pointer}
 .badge [data-hand="grab"]{cursor:url(../assets/cursor/grab.png) 15 14,grab;cursor:image-set(url(../assets/cursor/grab.png) 1x,url(../assets/cursor/grab-2x.png) 2x) 15 14,grab}
 .badge [data-hand="grabbing"]{cursor:url(../assets/cursor/grabbing.png) 15 14,grabbing;cursor:image-set(url(../assets/cursor/grabbing.png) 1x,url(../assets/cursor/grabbing-2x.png) 2x) 15 14,grabbing}
 input:not([type=radio]),textarea{cursor:text}
