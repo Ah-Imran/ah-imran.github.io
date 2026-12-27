@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Upwit Learning Dashboard | Concept by Akbor Hussain Imran</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Upwit is a concept learning dashboard. Pick how much time you have and it plans what to study next. Brand, people and numbers are sample content.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 64 64'%3E%3Crect x='-8' y='-8' width='64' height='64' rx='15' fill='%230a3b2f'/%3E%3Cpath d='M9 21v6a15 15 0 0 0 30 0V8' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='20' r='5.500' fill='%23ff9a62'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding: 32px">This interactive demo needs JavaScript.</p></noscript>
+<template id="view">
+<div class="uw" data-theme="{{theme}}" ref="{{root}}">
+<div class="app">
+<aside class="side"><div class="side-in">
+<svg class="word" viewBox="0 0 164 60" role="img" aria-label="Upwit"><g fill="none" stroke="var(--word)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21v7a13 13 0 0 0 26 0V8"></path><path d="M45 21v33"></path><circle cx="56.500" cy="29.500" r="11.500"></circle><path d="M80.500 21v11a9 9 0 0 0 18 0V21M98.500 32a9 9 0 0 0 18 0V21"></path><path d="M129.500 21v20"></path><path d="M147 10v23a8 8 0 0 0 8 8h1M142 21h14"></path></g><circle cx="19" cy="20" r="4.750" fill="#ff9a62"></circle><circle cx="129.500" cy="9" r="4.200" fill="var(--word)"></circle></svg>
+<svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Upwit"><path d="M9 21v6a15 15 0 0 0 30 0V8" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round"></path><circle cx="24" cy="20" r="5.500" fill="#ff9a62"></circle></svg>
+<nav class="nav" aria-label="Main"><sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.go}}" aria-current="{{n.cur}}" aria-label="{{n.t}}" title="{{n.t}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.t}}</span></button></sc-for></nav>
+</div></aside>
+<main class="main">
+<header class="top">
+<div class="hi"><h1>{{h1}}</h1><p class="mut">{{lede}}</p></div>
+<div class="tools">
+<svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Upwit"><path d="M9 21v6a15 15 0 0 0 30 0V8" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round"></path><circle cx="24" cy="20" r="5.500" fill="#ff9a62"></circle></svg>
+<button type="button" class="ib" onClick="{{openFind}}" aria-expanded="{{find}}" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg></button>
+<button type="button" class="ib" onClick="{{flip}}" aria-label="{{flipT}}" title="{{flipT}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{flipD}}"></path></svg></button>
+<button type="button" class="ib" onClick="{{openBell}}" aria-expanded="{{bell}}" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"></path></svg><sc-if value="{{unread}}" hint-placeholder-val="{{true}}"><i></i></sc-if></button>
+<div class="ava" role="img" aria-label="Emma Clarke">EC</div>
+<sc-if value="{{find}}" hint-placeholder-val="{{false}}"><div class="pop"><input id="find" type="search" ref="{{focus}}" aria-label="Search courses and deadlines" placeholder="Search courses and deadlines" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onKey}}"><sc-for list="{{hits}}" as="h" hint-placeholder-count="0"><button type="button" onClick="{{h.go}}"><h3>{{h.t}}</h3><div class="sm mut">{{h.s}}</div></button></sc-for><sc-if value="{{noHits}}" hint-placeholder-val="{{false}}"><p class="mut">Nothing matches that. Try part of a course name.</p></sc-if></div></sc-if>
+<sc-if value="{{bell}}" hint-placeholder-val="{{false}}"><div class="pop"><ul><li><h3>Sophie Bennett left feedback</h3><div class="sm mut">Wireframe exercise, 2 hours ago</div></li><li><h3>New lesson in Statistics basics</h3><div class="sm mut">Why samples mislead, yesterday</div></li><li><h3>You reached a 10-day streak</h3><div class="sm mut">Tuesday 12 January</div></li></ul></div></sc-if>
+</div>
+</header>
+
+<sc-if value="{{is.home}}" hint-placeholder-val="{{true}}">
+<section class="hero" aria-label="Today’s plan">
+<div class="hero-t"><div><h2>{{planT}}</h2><p class="soft">{{planS}}</p></div>
+<div class="pick" role="group" aria-label="Time you have today"><sc-for list="{{budgets}}" as="b" hint-placeholder-count="4"><button type="button" aria-pressed="{{b.on}}" onClick="{{b.go}}">{{b.t}}</button></sc-for></div></div>
+<ol><sc-for list="{{plan}}" as="p" hint-placeholder-count="3"><li class="{{p.cls}}"><button type="button" class="ck" aria-pressed="{{p.ok}}" aria-label="{{p.aria}}" onClick="{{p.flip}}"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span></button><div><h3>{{p.t}}</h3><div class="sm soft">{{p.why}}</div></div><sc-if value="{{p.first}}" hint-placeholder-val="{{false}}"><button type="button" class="btn" onClick="{{p.main}}">{{p.cta}}</button></sc-if><sc-if value="{{p.rest}}" hint-placeholder-val="{{true}}"><span class="sm soft">{{p.m}}</span></sc-if></li></sc-for></ol>
+</section>
+<div class="two">
+<div class="col">
+<section class="sec" aria-label="Courses"><div class="sh"><h2>Your courses</h2><button type="button" class="lk" onClick="{{toCourses}}">All 8 courses</button></div>
+<div class="courses grid"><sc-for list="{{active}}" as="c" hint-placeholder-count="4"><article class="crs"><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.d}}"></path></svg></div><div><h3>{{c.t}}</h3><div class="sm mut">{{c.left}}</div><div class="bar"><i style="{{c.fill}}"></i></div><div class="meta sm"><strong>{{c.pct}}%</strong><span class="mut">{{c.eta}}</span></div></div></article></sc-for></div></section>
+<section class="sec" aria-label="Deadlines"><div class="sh"><h2>Coming up</h2><button type="button" class="lk" onClick="{{toCal}}">Calendar</button></div>
+<ul class="dues"><sc-for list="{{three}}" as="u" hint-placeholder-count="3"><li class="{{u.cls}}"><div class="{{u.dt}}"><b>{{u.n}}</b>{{u.d}}</div><div><h3>{{u.t}}</h3><div class="sm mut">{{u.long}}</div></div><button type="button" class="ck" aria-pressed="{{u.ok}}" aria-label="{{u.aria}}" title="{{u.aria}}" onClick="{{u.flip}}"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span></button></li></sc-for></ul></section>
+</div>
+<div class="col r">
+<section class="sec" aria-label="This week"><div class="sh"><h2>This week</h2></div><div><span class="num big">{{studied}}</span> <span class="mut">of 5 h</span></div>
+<ol class="wk"><sc-for list="{{week}}" as="d" hint-placeholder-count="7"><li class="{{d.cls}}" title="{{d.aria}}" aria-label="{{d.aria}}"><div><i style="{{d.h}}"></i></div><span aria-hidden="true">{{d.d}}</span></li></sc-for></ol>
+<div class="pair"><div><div class="num">12 days</div><div class="sm mut">Current streak</div></div><div><div class="num">86%</div><div class="sm mut">Quiz average</div></div></div></section>
+<section class="sec" aria-label="Next award"><div class="sh"><h2>Next award</h2><button type="button" class="lk" onClick="{{toAwards}}">All awards</button></div>
+<div class="next"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--mint)" stroke-width="5"></circle><circle cx="32" cy="32" r="29" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-dasharray="156.200 182.200" transform="rotate(-90 32 32)"></circle><path d="M32 20c1.300 5 7.500 7.500 7.500 14a7.500 7.500 0 0 1-15 0c0-3.800 2.500-5 2.500-8.800 2.500 1.300 3.700 2.500 3.700 5 1.300-2.500 2.500-5 1.300-10.200z" fill="none" stroke="var(--green)" stroke-width="2.250" stroke-linejoin="round"></path></svg><div><h3>14-day streak</h3><p class="mut">12 days so far. Study tomorrow and Saturday to earn it.</p></div></div></section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.courses}}" hint-placeholder-val="{{false}}">
+<section class="sec" aria-label="Course list" style="gap: 24px"><div><div class="seg" role="group" aria-label="Filter courses"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.go}}">{{t.t}}</button></sc-for></div></div>
+<div class="courses list"><sc-for list="{{shown}}" as="c" hint-placeholder-count="8"><article class="crs"><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.d}}"></path></svg></div><div><h3>{{c.t}}</h3><div class="sm mut">{{c.by}}</div></div><div class="pg"><div class="bar"><i style="{{c.fill}}"></i></div><div class="meta sm"><span class="mut">{{c.count}}</span><span class="mut">{{c.eta}}</span></div></div><div class="act"><sc-if value="{{c.open}}" hint-placeholder-val="{{true}}"><button type="button" class="{{c.btn}}" onClick="{{c.add}}" aria-label="{{c.aria}}">{{c.cta}}</button></sc-if><sc-if value="{{c.over}}" hint-placeholder-val="{{false}}"><span><strong>{{c.score}}</strong> <span class="mut">average</span></span></sc-if></div></article></sc-for></div></section>
+</sc-if>
+
+<sc-if value="{{is.cal}}" hint-placeholder-val="{{false}}">
+<div class="two">
+<section class="sec" aria-label="January 2027"><div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="cal"><sc-for list="{{days}}" as="d" hint-placeholder-count="35"><button type="button" class="{{d.cls}}" aria-pressed="{{d.on}}" aria-label="{{d.aria}}" onClick="{{d.go}}"><span class="dn"><b>{{d.n}}</b><sc-if value="{{d.did}}" hint-placeholder-val="{{false}}"><i></i></sc-if></span><sc-if value="{{d.chip}}" hint-placeholder-val="{{false}}"><span class="{{d.ck}}">{{d.chip}}</span></sc-if></button></sc-for></div>
+<div class="key"><span><i></i>Studied</span><span><em></em>Planned session</span><span><em class="d"></em>Deadline</span></div></section>
+<section class="sec" aria-label="Deadlines"><div class="sh"><h2>{{dayT}}</h2><sc-if value="{{picked}}" hint-placeholder-val="{{false}}"><button type="button" class="lk" onClick="{{clearDay}}">Show all</button></sc-if></div><sc-if value="{{dayS}}" hint-placeholder-val="{{false}}"><p class="mut">{{dayS}}</p></sc-if>
+<ul class="dues"><sc-for list="{{list}}" as="u" hint-placeholder-count="5"><li class="{{u.cls}}"><div class="{{u.dt}}"><b>{{u.n}}</b>{{u.d}}</div><div><h3>{{u.t}}</h3><div class="sm mut">{{u.when}}</div></div><button type="button" class="ck" aria-pressed="{{u.ok}}" aria-label="{{u.aria}}" title="{{u.aria}}" onClick="{{u.flip}}"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span></button></li></sc-for></ul></section>
+</div>
+</sc-if>
+
+<sc-if value="{{is.progress}}" hint-placeholder-val="{{false}}">
+<div class="two">
+<section class="sec" aria-label="Study time" style="gap: 24px"><div class="kpis"><sc-for list="{{kpis}}" as="k" hint-placeholder-count="4"><div><div class="sm mut">{{k.t}}</div><div class="num">{{k.v}}</div><div class="sm mut">{{k.s}}</div></div></sc-for></div>
+<div class="sh"><h2>Study time</h2><div class="seg" role="group" aria-label="Time range"><sc-for list="{{ranges}}" as="r" hint-placeholder-count="2"><button type="button" aria-pressed="{{r.on}}" onClick="{{r.go}}">{{r.t}}</button></sc-for></div></div>
+<sc-if value="{{chart}}" hint-placeholder-val="{{true}}"><div class="chart"><div class="y"><sc-for list="{{yt}}" as="y" hint-placeholder-count="4"><span style="{{y.at}}">{{y.t}}</span></sc-for></div><div class="plot"><sc-for list="{{yt}}" as="y" hint-placeholder-count="4"><div class="gl" style="{{y.at}}"></div></sc-for><div class="cols"><sc-for list="{{cols}}" as="b" hint-placeholder-count="8"><button type="button" class="c" aria-label="{{b.aria}}"><i style="{{b.h}}"></i><b style="{{b.at}}">{{b.lab}}</b><span class="tip"><strong>{{b.v}}</strong>{{b.long}}</span></button></sc-for></div><sc-if value="{{weekly}}" hint-placeholder-val="{{true}}"><div class="goal" style="bottom: 83.33%"><span>Goal, 5 h</span></div></sc-if></div><div class="x"><sc-for list="{{cols}}" as="b" hint-placeholder-count="8"><span>{{b.x}}</span></sc-for></div></div></sc-if>
+<sc-if value="{{table}}" hint-placeholder-val="{{false}}"><x-table class="tbl"><x-thead><x-tr><x-th scope="col">Period</x-th><x-th scope="col">Time studied</x-th></x-tr></x-thead><x-tbody><sc-for list="{{cols}}" as="b" hint-placeholder-count="8"><x-tr><x-th scope="row">{{b.long}}</x-th><x-td>{{b.v}}</x-td></x-tr></sc-for></x-tbody></x-table></sc-if>
+<div><button type="button" class="lk" onClick="{{flipTable}}">{{tableT}}</button></div></section>
+<section class="sec" aria-label="Skills" style="gap: 20px"><div><h2>Skills for product design</h2><p class="mut sm" style="margin-top: 6px">Your quiz and project scores out of 100. The marker is the level the role asks for.</p></div>
+<div class="skills"><sc-for list="{{skills}}" as="s" hint-placeholder-count="5"><div><div class="meta" style="margin: 0 0 10px"><strong>{{s.t}}</strong><span class="mut sm">{{s.s}}</span></div><div class="bar"><i style="{{s.fill}}"></i><u style="{{s.at}}"></u></div></div></sc-for></div></section>
+</div>
+</sc-if>
+
+<sc-if value="{{is.awards}}" hint-placeholder-val="{{false}}">
+<ul class="aw"><sc-for list="{{awards}}" as="a" hint-placeholder-count="8"><li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="{{a.bg}}" stroke="{{a.tr}}" stroke-width="4"></circle><circle cx="32" cy="32" r="29" fill="none" stroke="{{a.arc}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{a.dash}}" transform="rotate(-90 32 32)"></circle><svg x="19" y="19" width="26" height="26" viewBox="0 0 24 24"><path d="{{a.d}}" fill="none" stroke="{{a.ink}}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"></path></svg></svg><div><h3>{{a.t}}</h3><div class="sm mut">{{a.s}}</div></div></li></sc-for></ul>
+</sc-if>
+</main>
+</div>
+<div class="tw" aria-live="polite"><sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast"><span>{{toast}}</span><button type="button" onClick="{{undo}}">Undo</button></div></sc-if></div>
+<nav class="tabs" aria-label="Main, mobile"><sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.go}}" aria-current="{{n.cur}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg>{{n.t}}</button></sc-for></nav>
+</div>
+</template>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

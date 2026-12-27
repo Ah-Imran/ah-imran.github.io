@@ -74,7 +74,16 @@ window.CONTENT = {
       courses: [] },
     { id: "design", title: "Visual & UI/UX Design", art: "window", tone: "navy", action: "View Design",
       about: "Interface layouts, visual assets, and supporting design work that keep learning clear and easy to follow.",
-      courses: [] }
+      courses: [
+        { title: "Upwit Learning Dashboard",
+          about: "A concept LMS dashboard. Learners choose how much time they have, and it plans what to study next from deadlines, quiz results, and course order. It works on a computer, a tablet, or a phone, in light and dark themes.",
+          link: "projects/upwit/", action: "Open Live Demo",
+          computer: "assets/projects/upwit/computer.webp", phone: "assets/projects/upwit/phone.webp", tone: "ice" },
+        { title: "Upwit Logo & Design System",
+          about: "The brand behind the dashboard. The custom logo turns the letter U into a learner with a raised hand, and the design system covers colours, type, icons, components, and layouts.",
+          link: "projects/upwit/brand.html",
+          image: "assets/projects/upwit/brand.webp" }
+      ] }
   ],
 
   process: [
