@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flockwork Shift Planning | Concept by Akbor Hussain Imran</title>
+<meta name="description" content="Flockwork is a fictional shift planning app for cafés and shops. Staff are birds on telephone wires, and when one flies off another covers the shift.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+:root { color-scheme: light; --sun: #ffcd1f; --ink: #1d1524; --red: #ff5a3c; --sky: #8ed6ff; --pink: #ff9fcb; --blue: #2d5bff; --leaf: #0ba287; --night: #221436 }
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--sun); color: var(--ink); font: 18px/1.5 Gabarito, 'Trebuchet MS', sans-serif; overflow-x: clip }
+h1, h2, h3, p { margin: 0 } h1, h2 { font-weight: 800; line-height: .98; letter-spacing: -.025em; text-wrap: balance }
+h1 { font-size: clamp(44px, 6.7vw, 104px) } h2 { font-size: clamp(38px, 5.2vw, 78px) }
+a { color: inherit } button { font: inherit; color: inherit; cursor: pointer } :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+.wrap { width: min(1320px, 100% - 40px); margin-inline: auto }
+.btn { display: inline-block; border: 0; border-radius: 99px; padding: 15px 26px; font-weight: 700; background: var(--ink); color: #fff; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1) } .btn.two { background: #fff; color: var(--ink) } .btn:hover { transform: translateY(-4px) rotate(-1.5deg) } .btn:active { transform: scale(.95) }
+
+nav { position: absolute; inset: 0 0 auto; z-index: 4; display: flex; align-items: center; gap: 8px 30px; padding: 22px max(20px, calc(50vw - 660px)); font-weight: 600 }
+nav a { text-decoration: none; padding: 8px 0 } nav a:not(.logo):hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px } nav .btn { margin-left: auto; padding: 11px 20px }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 25px; letter-spacing: -.02em } .logo svg { width: 46px; height: 40px }
+
+#top { position: relative; height: max(760px, 100svh); overflow: hidden }
+#scene { position: absolute; inset: 0; width: 100%; height: 100% } #scene .bird { cursor: pointer }
+#scene text { font: 700 14px Gabarito, sans-serif; fill: var(--ink) } #scene .sm { font-weight: 500; font-size: 13px }
+.lead { position: relative; z-index: 2; pointer-events: none; padding-top: clamp(96px, 12vh, 128px); display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px 60px; align-items: end } .lead > div { pointer-events: auto; max-width: 380px } .lead p { font-size: 20px; line-height: 1.4; margin-bottom: 20px }
+#note { position: absolute; z-index: 3; right: max(20px, calc(50vw - 660px)); bottom: 26px; width: 300px; padding: 14px 18px; border-radius: 18px; background: var(--ink); color: #fff; font-size: 16px; line-height: 1.35 } #note b { color: var(--sun) }
+
+section { position: relative } .pad { padding-block: clamp(76px, 10vw, 150px) }
+#week { background: #fff } #week .head { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px 60px; align-items: end; margin-bottom: 46px } .sub { font-size: 21px; line-height: 1.42; max-width: 34em }
+.board { border: 3px solid var(--ink); border-radius: 26px; overflow: hidden } .rota { display: grid; grid-template-columns: 150px repeat(7, minmax(96px, 1fr)); overflow-x: auto }
+.rota > * { min-height: 72px; border-right: 2px solid #ece8ee; border-bottom: 2px solid #ece8ee; padding: 7px } .rota .d { min-height: 0; padding: 12px; font-weight: 700; background: #faf7fb } .rota .who { display: flex; align-items: center; gap: 10px; font-weight: 700; padding-left: 16px; position: sticky; left: 0; background: #fff; z-index: 1 } .who svg { width: 40px; height: 36px; flex: none }
+.shift { height: 100%; border-radius: 12px; padding: 7px 11px; font-weight: 700; font-size: 15px; line-height: 1.2; background: var(--c); color: var(--t, var(--ink)); transform-origin: left } .shift small { display: block; font-size: 13px; font-weight: 500 }
+.go .shift { animation: slot .6s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: calc(var(--i) * 45ms) } @keyframes slot { from { transform: scaleX(0); opacity: 0 } }
+.go .clash { animation: slot .6s backwards, shake .5s 2.1s 2 } @keyframes shake { 25% { transform: rotate(-3deg) } 75% { transform: rotate(3deg) } }
+.tally { display: flex; flex-wrap: wrap; gap: 10px 44px; align-items: center; padding: 20px 24px; background: var(--ink); color: #fff } .tally b { font-size: 30px; line-height: 1; margin-right: 8px; font-weight: 800; color: var(--sun) } .tally p:last-child { margin-left: auto; background: var(--red); color: var(--ink); font-weight: 600; padding: 8px 16px; border-radius: 99px; transition: background .4s } .tally p.ok { background: #5fe0b8 }
+
+#swap { background: var(--red); overflow: hidden } #swap .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 50px; align-items: center } #swap .sub { margin: 26px 0 0 } #swap .big { margin-top: 40px; display: flex; gap: 44px } #swap .big p { max-width: 190px; line-height: 1.3 } #swap .big b { display: block; font-size: 52px; line-height: 1; font-weight: 800 }
+.phone { justify-self: center; width: min(370px, 100%); height: 640px; padding: 22px 16px; border: 12px solid var(--ink); border-radius: 54px; background: #fff; transform: rotate(4deg); display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; overflow: hidden } .phone h3 { position: absolute; inset: 0 0 auto; padding: 20px; text-align: center; font-size: 18px; background: #fff; border-bottom: 2px solid #efeaf1; border-radius: 40px 40px 0 0 }
+.msg { display: flex; gap: 8px; align-items: end; max-width: 88% } .msg svg { width: 38px; height: 34px; flex: none } .msg p { padding: 11px 15px; border-radius: 20px 20px 20px 5px; background: #f1ecf3; line-height: 1.3; font-size: 16px } .msg.me { align-self: end } .msg.me p { background: var(--blue); color: #fff; border-radius: 20px 20px 5px 20px } .msg.sys { align-self: center; max-width: 100% } .msg.sys p { background: var(--sun); border-radius: 16px; font-weight: 700; text-align: center }
+.msg.in { animation: pop .45s cubic-bezier(.2, 1.7, .4, 1) } @keyframes pop { from { transform: translateY(40px) scale(.7); opacity: 0 } }
+
+#rules { background: var(--sky); overflow: hidden } #rules h2 { max-width: 12em } .line { position: relative; margin-top: 60px } .line > svg { position: absolute; left: 0; top: 0; width: 100%; height: 90px; overflow: visible } .tags { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; padding: 0 max(20px, calc(50vw - 660px)); position: relative }
+.tag { position: relative; margin-top: var(--y); padding: 46px 18px 22px; min-height: 236px; border-radius: 18px; background: var(--c); color: var(--t, var(--ink)); transform-origin: 50% -34px; will-change: transform; display: flex; flex-direction: column; justify-content: space-between; gap: 18px } .tag::before { content: ''; position: absolute; left: 50%; top: -36px; height: 56px; width: 3px; background: var(--ink) } .tag::after { content: ''; position: absolute; left: calc(50% - 8px); top: 14px; width: 19px; height: 19px; border-radius: 50%; background: var(--ink) } .tag b { font-size: 42px; line-height: 1; font-weight: 800; letter-spacing: -.03em } .tag p { line-height: 1.25; font-weight: 600 }
+
+#price { background: var(--sun) } #price .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 60px; align-items: end } #cost { font-size: clamp(84px, 13vw, 200px); line-height: .85; font-weight: 800; letter-spacing: -.05em; text-align: right } #price .r p { text-align: right; font-size: 20px; margin-top: 12px }
+#row { grid-column: 1 / -1; height: 180px; width: 100%; overflow: visible } #price label { grid-column: 1 / -1; display: grid; gap: 14px; font-weight: 700; font-size: 22px } input[type=range] { appearance: none; width: 100%; height: 44px; background: none; margin: 0; cursor: grab } input::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: var(--ink) } input::-moz-range-track { height: 8px; border-radius: 9px; background: var(--ink) } input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; margin-top: -18px; border-radius: 50%; background: var(--red); border: 5px solid var(--ink) } input::-moz-range-thumb { width: 36px; height: 36px; border-radius: 50%; background: var(--red); border: 5px solid var(--ink) }
+
+#end { background: linear-gradient(#ff8a5c, #c2456d 34%, #5b2a63 68%, var(--night)); color: #fff; overflow: hidden } #sky { display: block; width: 100%; height: clamp(360px, 46vw, 640px) } #end .wrap { display: flex; flex-wrap: wrap; gap: 26px 60px; justify-content: space-between; align-items: end; padding-bottom: 60px } footer { border-top: 2px solid rgb(255 255 255 / .22); padding: 24px 0 34px; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px } footer p { margin-left: auto }
+
+#day { height: max(900px, 100svh); overflow: hidden; background: #9fdcff } #cafe { position: absolute; inset: 0; width: 100%; height: 100% } #cafe .mv { transition: transform .6s cubic-bezier(.3, 1.4, .5, 1), opacity .3s } #cafe text { font: 800 36px Gabarito, sans-serif; fill: #fff; letter-spacing: -.02em }
+#day .top { position: relative; padding-top: clamp(64px, 7vw, 100px); display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px 60px } #day .sub { margin-top: 22px; max-width: 28em } .clock { text-align: right; font-size: 21px; line-height: 1.35 } .clock b { display: block; font-size: clamp(60px, 7.6vw, 116px); line-height: .95; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; margin-bottom: 10px }
+.hours { position: absolute; inset: auto 0 0; height: 196px; background: var(--ink); color: #fff } #bars { display: grid; grid-template-columns: repeat(17, 1fr); gap: 5px; height: 100px; padding-top: 20px; align-items: end } #bars i { border-radius: 6px 6px 0 0; background: #5a4a69; transition: background .25s } #bars i.on { background: var(--sun) } #hour::-webkit-slider-runnable-track { background: #5a4a69 } #hour::-moz-range-track { background: #5a4a69 } .ends { display: flex; justify-content: space-between; font-size: 16px }
+
+#now { background: var(--night); color: #fff } #now .head { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px 60px; align-items: end } .flap { --s: calc((min(1320px, 100vw - 40px) - 170px) / 26); position: relative; margin-top: 130px; background: #0f0819; border-radius: 26px; padding: 30px 34px 34px } .flap > svg { position: absolute; bottom: calc(100% - 9px); width: 112px; height: 84px } .flap button, .cols { width: 100%; display: flex; justify-content: space-between; gap: 14px; border: 0; background: none; padding: 5px 0 } .cols { color: #c9b9da; font-weight: 600; font-size: 17px; padding-bottom: 8px } .cols span { width: calc(var(--n) * var(--s)) } .flap button > span { display: flex } .flap button i { width: calc(var(--s) - 3px); margin-right: 3px; height: calc(var(--s) * 1.38); border-radius: 5px; display: grid; place-content: center; font: 700 calc(var(--s) * .8)/1 Gabarito, sans-serif; background: linear-gradient(#36274a 49%, #0f0819 49% 51%, #2c1f3d 51%); color: #fff } .flap button:hover i { background: linear-gradient(#4a3764 49%, #0f0819 49% 51%, #3e2d55 51%) } .flap .late i { color: #ff8a70 } .flap .in i { color: #6fe9c3 } .flap .due i { color: var(--sun) } .hint { margin-top: 20px; color: #d9cbe6 }
+
+#perch { background: var(--pink); overflow: hidden; padding-bottom: 0 } #perch .head { display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px 70px; align-items: start } #nest { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.18; font-weight: 600; letter-spacing: -.01em; min-height: 3.6em } .houses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; align-items: end; margin-top: 30px } .houses button { border: 0; background: none; padding: 0; margin-bottom: calc(var(--d) * -1); display: block } .houses svg { display: block; width: 100%; overflow: visible } .houses text { font: 800 21px Gabarito, sans-serif; text-anchor: middle; fill: var(--ink) } .houses .home { transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); transform-origin: 100px 300px } .houses button:hover .home { transform: rotate(-3deg) } .houses .out { transform: translate(100px, 150px) scale(.1); opacity: 0; transition: transform .55s cubic-bezier(.3, 1.6, .5, 1), opacity .15s } .houses [aria-pressed=true] .out { transform: translate(112px, 176px) scale(1.12); opacity: 1 }
+
+#ask { background: #fff } #ask .wrap { display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px 70px; align-items: start } .fence { position: sticky; top: 60px } .fence svg { display: block; width: min(460px, 100%); margin-top: 60px; overflow: visible } .nod { transform-box: fill-box; transform-origin: 50% 100%; animation: nod 3.6s ease-in-out infinite } @keyframes nod { 0%, 70%, 100% { transform: none } 78% { transform: translateY(-16px) rotate(-6deg) } 88% { transform: scale(1.05, .93) } } #ask details { border-bottom: 3px solid var(--ink) } #ask details:first-child { border-top: 3px solid var(--ink) } #ask summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 62px 1fr; gap: 20px; align-items: center; padding: 20px 0; font-weight: 700; font-size: clamp(21px, 2vw, 28px); line-height: 1.15 } #ask summary::-webkit-details-marker { display: none } #ask summary svg { width: 62px; height: 72px; overflow: visible } #ask .lid { transition: transform .5s cubic-bezier(.3, 1.7, .5, 1); transform-origin: 50px 36px } #ask .chick { opacity: 0; transition: opacity .15s } #ask summary:hover .lid { transform: rotate(5deg) } #ask [open] .lid { transform: translate(15px, -17px) rotate(38deg) } #ask [open] .chick { opacity: 1 } #ask details p { padding: 0 0 26px 82px; font-size: 20px; line-height: 1.42; max-width: 33em } #ask [open] p { animation: slip .4s cubic-bezier(.2, 1.2, .4, 1) } @keyframes slip { from { transform: translateY(-14px); opacity: 0 } }
+
+@media (max-width: 900px) {
+  .lead { grid-template-columns: 1fr; padding-top: 92px } .lead > div { max-width: 460px } .lead p { font-size: 18px; margin-bottom: 14px } nav a:not(.logo) { display: none } #note { left: 20px; right: 20px; width: auto; bottom: 14px }
+  #week .head, #swap .wrap, #price .wrap { grid-template-columns: 1fr } .rota { grid-template-columns: 116px repeat(7, 104px) } .rota .who { padding-left: 8px; gap: 6px } .tally p:last-child { margin-left: 0 } #cost, #price .r p { text-align: left }
+  .tags { grid-template-columns: repeat(6, 190px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 40px 20px 20px; margin-top: -40px } .tag { scroll-snap-align: center; margin-top: 8px } .line > svg { height: 16px } #swap .big { gap: 24px } footer p { margin-left: 0 }
+}
+@media (max-width: 900px) { #day { height: 940px } #day .top, #now .head, #perch .head, #ask .wrap { grid-template-columns: minmax(0, 1fr) } .clock { text-align: left; font-size: 18px } .clock b { margin-bottom: 4px } .fence { position: static } .fence svg { width: 250px; margin-top: 30px } #bars { gap: 3px } .flap { --s: calc((100vw - 104px) / 19); padding: 18px 16px 20px; margin-top: 104px } .flap .wh { display: none !important } .flap > svg { width: 84px; height: 63px; bottom: calc(100% - 7px) } .flap button, .cols { gap: 6px } .flap button i { width: calc(var(--s) - 2px); margin-right: 2px; height: calc(var(--s) * 1.7) } .cols { font-size: 15px } .houses { grid-template-columns: repeat(5, 150px); gap: 6px; overflow-x: auto; padding: 60px 20px 0; margin: 0 -20px } #ask summary { gap: 14px } #ask details p { padding-left: 0; font-size: 18px } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, *::before { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="bird" viewBox="-50 -62 100 70" overflow="visible"><path d="M-20-22-48-12-44-3-14-8Z" fill="currentColor"/><path d="M-26-16C-24-32-10-38 0-42 4-56 16-60 24-56 34-52 34-40 30-30 28-10 12-2-4-3-16-4-26-8-26-16Z" fill="currentColor"/><path d="M30-46 44-40 29-36Z" fill="#ff8a1f"/><circle cx="21" cy="-46" r="4.600" fill="#fff"/><circle cx="22.500" cy="-46" r="2.400" fill="#1d1524"/><path d="M-30-10C-22-32-6-34 8-28 6-14-8-6-30-10Z" fill="#1d1524" opacity=".24"/></symbol>
+</defs></svg>
+<nav aria-label="Main"><a class="logo" href="#top"><svg style="color:#ff5a3c"><use href="#bird"/></svg>Flockwork</a><a href="#week">Rota</a><a href="#day">Rush hours</a><a href="#swap">Swaps</a><a href="#rules">Rules</a><a href="#price">Pricing</a><a href="#ask">Questions</a><button type="button" class="btn">Start a rota</button></nav>
+<section id="top">
+  <svg id="scene" role="img" aria-label="Colourful birds perched on telephone wires. Each wire is a day of the week and each bird is a person on shift."></svg>
+  <div class="wrap lead"><h1>Shift planning that runs like flockwork</h1><div><p>Each wire is a day. Each bird is someone on shift. When one flies off, Flockwork finds another before you’ve put the kettle on.</p><button type="button" class="btn">Start a rota</button> <button type="button" class="btn two">Watch a week</button></div></div>
+  <p id="note" role="status"><b>Try it.</b> Click a bird to give it the day off.</p>
+</section>
+
+<section id="week" class="pad"><div class="wrap">
+  <div class="head"><h2>Next week, done in one sitting</h2><p class="sub">Tell it how many people you need and when. It fills the week from who’s free, who’s trained and what you can spend, then points at anything that looks wrong.</p></div>
+  <div class="board" id="board"><div class="rota" id="rota" tabindex="0" role="group" aria-label="Example rota"></div><div class="tally"><p><b id="hours">0</b>hours planned</p><p><b id="wages">$0</b>in wages</p><p id="flag">Theo is double-booked on Saturday</p></div></div>
+</div></section>
+
+<section id="day"><svg id="cafe" aria-hidden="true"></svg>
+  <div class="wrap top"><div><h2>Staff for the rush, not the lull</h2><p class="sub">Flockwork reads last year’s takings, the weather and Saturday’s match, then tells you how many hands each hour needs. Drag the day along.</p></div><div class="clock"><b id="hr">8:00 am</b><p id="cu"></p><p id="st"></p></div></div>
+  <div class="hours"><div class="wrap"><div id="bars" aria-hidden="true"></div><input id="hour" type="range" min="6" max="22" step="0.05" value="8" aria-label="Time of day"><div class="ends"><span>6 am</span><span>2 pm</span><span>10 pm</span></div></div></div>
+</section>
+
+<section id="swap" class="pad"><div class="wrap">
+  <div><h2>Someone can’t make it. Someone else can.</h2><p class="sub">Flockwork asks only the people who are free, trained and not about to tip into overtime. First yes gets the shift, the rota updates, and you get one message instead of nineteen.</p><div class="big"><p><b>1</b>message to you, when it’s settled</p><p><b>0</b>group chats called “URGENT!!”</p></div></div>
+  <div class="phone" style="position:relative"><h3>Thursday, close</h3><div id="chat" style="display:contents"></div></div>
+</div></section>
+
+<section id="now" class="pad"><div class="wrap"><div class="head"><h2>See who’s landed without leaving home</h2><p class="sub">People clock in on their own phone when they reach the door. You see it here, and so does payroll.</p></div>
+  <div class="flap" id="flap"><svg style="right:9%;color:#ff86bd" aria-hidden="true"><use href="#bird"/></svg><svg style="right:calc(9% + 104px);color:#ffcd1f" aria-hidden="true"><use href="#bird"/></svg><div class="cols" aria-hidden="true"><span style="--n:5">Start</span><span style="--n:5">Who</span><span class="wh" style="--n:7">Where</span><span style="--n:9">Status</span></div></div><p class="hint">Click a row to move someone along.</p></div></section>
+
+<section id="rules" class="pad"><div class="wrap"><h2>The rules you’d rather not remember, remembered</h2></div>
+  <div class="line"><svg preserveAspectRatio="none" viewBox="0 0 100 90" aria-hidden="true"><path d="M0 0Q50 120 100 0" fill="none" stroke="#1d1524" stroke-width="4" vector-effect="non-scaling-stroke"/></svg><div class="tags" id="tags"></div></div>
+</section>
+
+<section id="perch" class="pad"><div class="wrap"><div class="head"><h2>Fits any kind of nest</h2><p id="nest" role="status"></p></div><div class="houses" id="houses"></div></div></section>
+
+<section id="price" class="pad"><div class="wrap">
+  <h2>Pay per bird</h2><div class="r"><div id="cost">$0</div><p id="plan"></p></div>
+  <svg id="row" aria-hidden="true"></svg>
+  <label for="team"><span>A team of <span id="n">14</span></span><input id="team" type="range" min="2" max="40" value="14"></label>
+</div></section>
+
+<section id="ask" class="pad"><div class="wrap"><div class="fence"><h2>Still on the fence?</h2><svg viewBox="0 0 460 262" aria-hidden="true"><path d="M0 142H460M0 214H460" stroke="#1d1524" stroke-width="14"/><path d="M6 260V112L30 88 54 112V260Z" fill="#ffcd1f"/><path d="M72 260V112L96 88 120 112V260Z" fill="#ffcd1f"/><path d="M138 260V112L162 88 186 112V260Z" fill="#ffcd1f"/><path d="M204 260V112L228 88 252 112V260Z" fill="#ffcd1f"/><path d="M270 260V112L294 88 318 112V260Z" fill="#ffcd1f"/><path d="M336 260V112L360 88 384 112V260Z" fill="#ffcd1f"/><path d="M402 260V112L426 88 450 112V260Z" fill="#ffcd1f"/><g><use href="#bird" x="-8" y="23" width="100" height="70" style="color:#2d5bff"/></g><g class="nod"><use href="#bird" x="190" y="23" width="100" height="70" style="color:#ff5a3c"/></g><g class="nod" style="animation-delay:-1.7s"><use href="#bird" x="322" y="23" width="100" height="70" style="color:#ff86bd"/></g></svg></div><div id="eggs"></div></div></section>
+
+<section id="end"><canvas id="sky" role="img" aria-label="A murmuration of birds at dusk that gathers into the word Flockwork"></canvas>
+  <div class="wrap"><h2>Get your week in formation</h2><button type="button" class="btn two">Start a rota</button></div>
+  <footer class="wrap" style="padding-bottom:34px;align-items:center"><span>Rota</span><span>Swaps</span><span>Rules</span><span>Pricing</span><p>Flockwork is a fictional brand, made as a design concept.</p></footer>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, up) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); up?.append(e); return e; };
+const seen = (node, fn, o = {}) => new IntersectionObserver((es, ob) => es.forEach(e => fn(e.isIntersecting, ob)), o).observe(node);
+const C = { red: '#ff5a3c', blue: '#2d5bff', white: '#ffffff', ink: '#33263f', pink: '#ff86bd', leaf: '#0ba287' };
+const FLOCK = [['Mina', C.red], ['Theo', C.blue], ['Ola', C.white], ['Ines', C.ink], ['Priya', C.pink], ['Sam', C.leaf]];
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], TIMES = ['7 to 11', '9 to 3', '11 to 5', '3 to 9'];
+
+/* ---------- Birds on wires ---------- */
+const scene = $('scene'), note = $('note'); let W, H, wires, birds = [], busy = false, visible = true, last = 0, turn = 0;
+const yAt = (w, t) => w.y + 4 * (w.sag + w.b) * t * (1 - t), xAt = t => W * (-.02 + 1.04 * t);
+function makeBird(who, wire, t, time, face) {
+  const g = el('g', { class: 'bird', tabindex: 0, role: 'button', 'aria-label': `${who[0]}, ${DAYS[wire]} ${time}. Give the day off` }, scene), tag = el('g', { class: 'hang' }, g), flip = el('g', {}, g), body = el('g', { style: `color:${who[1]}` }, flip);
+  el('line', { x1: 0, x2: 0, y1: 0, y2: 12, stroke: '#1d1524', 'stroke-width': 2 }, tag); el('rect', { x: -39, y: 11, width: 78, height: 38, rx: 9, fill: '#fff' }, tag);
+  const a = el('text', { x: 0, y: 27, 'text-anchor': 'middle' }, tag); a.textContent = who[0]; const b = el('text', { x: 0, y: 42, 'text-anchor': 'middle', class: 'sm' }, tag); b.textContent = time;
+  const legs = el('path', { d: 'M-5-6V0M4-6V0', stroke: '#1d1524', 'stroke-width': 3 }, flip);
+  flip.append(body); el('use', { href: '#bird', x: -50, y: -65, width: 100, height: 70 }, body);
+  const wing = el('path', { d: 'M-16-24C-28-54-20-78-4-88 2-66 12-44 12-24Z', fill: who[1] }, body); el('path', { d: 'M-16-24C-28-54-20-78-4-88 2-66 12-44 12-24Z', fill: '#1d1524', opacity: .24, class: 'w2' }, body);
+  const o = { who, wire, t, time, face, g, tag, flip, legs, wing, w2: body.lastChild, state: 'fly', hop: 0, seed: Math.random() * 9 };
+  const go = () => dayOff(o); g.addEventListener('click', go); g.addEventListener('pointerenter', () => { if (o.state === 'sit') o.hop = 1; }); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  birds.push(o); return o;
+}
+function fly(o, from, to, dur, delay, done) { o.state = 'fly'; o.f = { from, to, dur, at: performance.now() + delay, done }; }
+const seat = o => [xAt(o.t), yAt(wires[o.wire], o.t)];
+function build() {
+  W = scene.clientWidth; H = scene.clientHeight; scene.setAttribute('viewBox', `0 0 ${W} ${H}`); scene.replaceChildren(); birds = [];
+  const small = W < 760, lead = document.querySelector('.lead').getBoundingClientRect().height, top = Math.max(lead + 84, H * .44), n = small ? 3 : 5, gap = (H - top - (small ? 112 : 78)) / (n - .35);
+  el('circle', { cx: W * .78, cy: H * .62, r: Math.min(W, H) * .42, fill: '#ffdf5f' }, scene);
+  // A street of shops along the bottom edge
+  let x = -20, k = 0; const tones = ['#ffab1a', '#ff9417', '#ffb82e']; while (x < W + 40) { const w = 90 + (k * 53 % 90), h = 60 + (k * 37 % 74), c = tones[k % 3]; el('path', { d: k % 3 === 1 ? `M${x} ${H}V${H - h}L${x + w / 2} ${H - h - 38}L${x + w} ${H - h}V${H}Z` : `M${x} ${H}V${H - h}H${x + w}V${H}Z`, fill: c }, scene); for (let q = 0; q < 2; q++) el('rect', { x: x + 18 + q * 34, y: H - h + 18, width: 18, height: 22, rx: 3, fill: '#ffe07a' }, scene); x += w; k++; }
+  for (const px of small ? [.93] : [.065, .95]) { el('rect', { x: W * px - 8, y: top - 70, width: 16, height: H - top + 90, fill: '#1d1524' }, scene); }
+  wires = Array.from({ length: n }, (_, i) => ({ y: top + gap * (i + .32), sag: small ? 7 : 13, b: 0, v: 0, p: el('path', { fill: 'none', stroke: '#1d1524', 'stroke-width': 3 }, scene) }));
+  wires.forEach((w, i) => { if (!small) { const d = el('g', { transform: `translate(${W * .065} ${w.y + 5})` }, scene); el('rect', { x: -46, y: -15, width: 92, height: 30, rx: 8, fill: '#ff5a3c' }, d); const q = el('text', { x: 0, y: 5, 'text-anchor': 'middle' }, d); q.textContent = DAYS[i]; } el('circle', { cx: W * (small ? .93 : .95), cy: w.y + 3, r: 9, fill: '#ff5a3c' }, scene); });
+  const slots = small ? [[.2, .56], [.36, .74], [.2, .6]] : W < 1100 ? [[.24, .5, .78], [.36, .66], [.2, .52, .82], [.32, .64], [.22, .5, .76]] : [[.2, .42, .8], [.29, .55, .7, .88], [.18, .4, .64], [.27, .5, .76, .9], [.2, .38, .6]];
+  let c = 0; slots.forEach((s, i) => s.forEach((t, j) => { const o = makeBird(FLOCK[(c * 5 + i) % 6], i, t, TIMES[Math.min(3, Math.round(j * 3 / Math.max(1, s.length - 1)))], (c * 7 + i) % 3 ? 1 : -1); const side = t > .5 ? W + 90 : -90; still ? o.state = 'sit' : fly(o, [side, H * (.1 + (c * 31 % 50) / 100)], seat(o), 1500, 250 + c * 110); c++; }));
+  paint(performance.now());
+}
+function paint(now) {
+  wires.forEach((w, i) => { if (!still) { w.v += -w.b * .09; w.v *= .9; w.b += w.v; } const s = w.sag + w.b + (still ? 0 : Math.sin(now / 900 + i) * 1.6); w.now = s; w.p.setAttribute('d', `M${xAt(0)} ${w.y}Q${W / 2} ${w.y + 2 * s} ${xAt(1)} ${w.y}`); });
+  for (const o of birds) {
+    const w = wires[o.wire]; let x = xAt(o.t), y = w.y + 4 * w.now * o.t * (1 - o.t), r = 0, face = o.face, wing = 0;
+    if (o.state === 'fly') {
+      const f = o.f, k = Math.max(0, Math.min(1, (now - f.at) / f.dur)), e = f.out ? k * k : 1 - (1 - k) ** 2.4, mx = (f.from[0] + f.to[0]) / 2, my = Math.min(f.from[1], f.to[1]) - 130;
+      const q = a => (1 - e) ** 2 * f.from[a] + 2 * (1 - e) * e * (a ? my : mx) + e * e * f.to[a]; x = q(0); y = q(1); face = f.to[0] > f.from[0] ? 1 : -1; r = (f.out ? -14 : -18 * (1 - k)) ; wing = Math.sin(now / 45 + o.seed);
+      if (k === 1) { if (f.out) { o.state = 'gone'; o.g.remove(); } else { o.state = 'sit'; w.v += 4.5; } f.done?.(); }
+    } else if (o.hop > 0) { o.hop = Math.max(0, o.hop - .045); y -= Math.sin(o.hop * Math.PI) * 22; wing = Math.sin(now / 35) * .8; } else if (!still) r = Math.sin(now / 700 + o.seed) * 2.5;
+    const sit = o.state === 'sit'; o.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); o.flip.setAttribute('transform', `scale(${face * 1.06} 1.06) rotate(${r.toFixed(1)})`);
+    o.tag.style.opacity = sit ? 1 : 0; o.tag.setAttribute('transform', `rotate(${still ? 0 : (Math.sin(now / 800 + o.seed) * 2.5 + w.v * 3).toFixed(1)})`); o.legs.style.opacity = sit && !o.hop ? 1 : 0;
+    for (const q of [o.wing, o.w2]) { q.style.display = wing || o.state === 'fly' ? '' : 'none'; q.setAttribute('transform', `translate(0 -24) scale(1 ${(wing * .85 + .15).toFixed(2)}) translate(0 24)`); }
+  }
+  birds = birds.filter(o => o.state !== 'gone');
+}
+const say = (a, b) => { note.replaceChildren(Object.assign(document.createElement('b'), { textContent: a + ' ' }), b); };
+function dayOff(o) {
+  if (busy || o.state !== 'sit') return; busy = true; const free = FLOCK.filter(f => f !== o.who && !birds.some(b => b.wire === o.wire && b.who === f)), next = free[turn++ % free.length], day = DAYS[o.wire], from = seat(o);
+  say(`${o.who[0]} can’t make ${day}.`, 'Asking whoever is free…'); wires[o.wire].v -= 3;
+  if (still) { o.g.remove(); birds = birds.filter(b => b !== o); makeBird(next, o.wire, o.t, o.time, -o.face).state = 'sit'; say(`${next[0]} took it.`, `${day}, ${o.time} is covered.`); busy = false; paint(0); return; }
+  fly(o, from, [o.t > .5 ? W + 120 : -120, -60], 1300, 0); o.f.out = true; o.g.style.pointerEvents = 'none';
+  setTimeout(() => { const b = makeBird(next, o.wire, o.t, o.time, -o.face); fly(b, [o.t > .5 ? -100 : W + 100, H * .2], seat(b), 1700, 0, () => { say(`${next[0]} took it.`, `${day}, ${o.time} is covered.`); busy = false; last = performance.now(); }); paint(performance.now()); }, 1150);
+}
+const loop = now => { if (!visible) return; paint(now); if (!busy && now - last > 7000) { last = now; const s = birds.filter(o => o.state === 'sit' && !o.g.matches(':focus')); if (s.length) dayOff(s[Math.floor(Math.random() * s.length)]); } requestAnimationFrame(loop); };
+let size = 0; const start = () => { if (innerWidth !== size) { size = innerWidth; busy = false; build(); } };
+document.fonts.ready.then(() => { start(); last = performance.now(); if (!still) { seen($('top'), v => { const was = visible; visible = v; if (v && !was) requestAnimationFrame(loop); }); requestAnimationFrame(loop); } }); addEventListener('resize', start);
+
+/* ---------- Rota ---------- */
+const STAFF = [['Mina', C.red, 14], ['Theo', C.blue, 15], ['Ola', '#ffe37d', 13], ['Priya', C.pink, 14], ['Sam', C.leaf, 13], ['Ines', '#d9d0e2', 16]];
+const plan = ['0-7-15|1-7-15|4-7-13|5-9-17', '0-11-19|2-11-19|4-9-17|5-9-17', '1-7-15|2-7-15|3-9-17|6-9-15', '0-9-17|1-9-17|3-11-19|4-11-19', '2-15-21|3-15-21|5-7-13|6-9-15', '1-11-19|3-7-13|4-7-15'].map(r => r.split('|').map(s => s.split('-').map(Number)));
+const hour = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); let n = 0, hrs = 0, pay = 0;
+$('rota').innerHTML = '<div class="d"></div>' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="d">${d}</div>`).join('') + STAFF.map(([name, c, rate], i) => `<div class="who"><svg style="color:${c}"><use href="#bird"/></svg>${name}</div>` + [0, 1, 2, 3, 4, 5, 6].map(d => { const s = plan[i].find(q => q[0] === d), clash = i === 1 && d === 5; if (s) { hrs += s[2] - s[1]; pay += (s[2] - s[1]) * rate; } return `<div>${s ? `<div class="shift${clash ? ' clash' : ''}" ${clash ? 'id="clash"' : ''} style="--c:${c};--i:${n++};${c === C.blue ? '--t:#fff' : ''}">${{ 7: 'Open', 9: 'Bar', 11: 'Floor', 15: 'Close' }[s[1]]}<small>${hour(s[1])} to ${hour(s[2])}</small></div>` : i === 5 && d === 5 ? '<div id="spare" style="height:100%"></div>' : ''}</div>`; }).join('')).join('');
+const fmt = v => Math.round(v).toLocaleString('en-US'), done = () => { $('hours').textContent = fmt(hrs); $('wages').textContent = '$' + fmt(pay); }; done();
+seen($('board'), (v, ob) => {
+  if (!v) return; ob.disconnect(); if (still) return; $('board').classList.add('go'); const t0 = performance.now(); (function up(now) { const k = Math.min(1, (now - t0) / 1500), e = 1 - (1 - k) ** 3; $('hours').textContent = fmt(hrs * e); $('wages').textContent = '$' + fmt(pay * e); k < 1 ? requestAnimationFrame(up) : done(); })(t0);
+  setTimeout(() => { const c = $('clash'), s = $('spare'), a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); c.classList.remove('clash'); c.style.animation = 'none'; c.style.setProperty('--c', STAFF[5][1]); c.style.setProperty('--t', 'inherit'); c.parentElement.classList.add('was'); s.append(c); c.animate([{ transform: `translateY(${a.top - b.top}px) rotate(-3deg)`, zIndex: 5 }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.3,1.4,.4,1)' }); $('flag').textContent = 'Moved Saturday to Ines. No clashes left'; $('flag').className = 'ok'; pay += (STAFF[5][2] - STAFF[1][2]) * 8; done(); }, 3600);
+}, { threshold: .35 });
+
+/* ---------- Chat ---------- */
+const TALK = [['Ola', C.ink, 'So sorry, I’ve got a fever. I can’t close on Thursday.'], ['', '', 'Asking 3 people who are free'], ['Sam', C.leaf, 'Out of town, sorry!'], ['Priya', C.pink, 'I can do it, but could I start at 4?'], ['me', '', 'Priya, 4 to 9 works.'], ['', '', 'Priya is closing Thursday. Rota updated'], ['Ola', C.ink, 'You’re a lifesaver, Priya!']];
+const chat = $('chat'), bubble = ([who, c, text], pop) => { const d = document.createElement('div'); d.className = 'msg' + (who === 'me' ? ' me' : who ? '' : ' sys') + (pop ? ' in' : ''); d.innerHTML = c ? `<svg style="color:${c}" aria-hidden="true"><use href="#bird"/></svg>` : ''; const p = document.createElement('p'); p.textContent = text; d.append(p); chat.append(d); };
+TALK.forEach(m => bubble(m)); let ct, ci = 0; const next = () => { if (ci === TALK.length) { ci = 0; ct = setTimeout(() => { chat.replaceChildren(); next(); }, 4200); return; } bubble(TALK[ci++], true); ct = setTimeout(next, 1350); };
+if (!still) seen(document.querySelector('.phone'), v => { clearTimeout(ct); if (v) { chat.replaceChildren(); ci = 0; next(); } }, { threshold: .4 });
+
+/* ---------- Swinging tags ---------- */
+const T = [['11 h', 'of rest between a close and the next open', '#fff'], ['6 h', 'and a break goes in on its own', C.red], ['Under 18', 'never put on a late', 'var(--sun)'], ['Holiday', 'counted down as it’s booked', C.pink], ['40 h', 'flagged before you publish, not after payroll', '#fff'], ['Bank holidays', 'paid at the rate you set', 'var(--sun)']];
+$('tags').innerHTML = T.map(([a, b, c], i) => `<div class="tag" style="--c:${c};--y:${[62, 82, 92, 92, 82, 62][i]}px"><b style="${a.length > 5 ? 'font-size:28px;line-height:1.05;margin-top:4px' : ''}">${a}</b><p>${b}</p></div>`).join('');
+if (!still) { const ts = [...document.querySelectorAll('.tag')].map((e, i) => ({ e, a: 0, v: 0, i })); let on = false, sy = scrollY; ts.forEach(t => t.e.addEventListener('pointerenter', e => { t.v += (e.movementX >= 0 ? -1 : 1) * 3.2; }));
+  const swing = now => { if (!on) return; const d = Math.max(-60, Math.min(60, scrollY - sy)); sy = scrollY; ts.forEach(t => { t.v += d * .012 * (t.i % 2 ? 1 : -1) + Math.sin(now / 900 + t.i) * .012 - t.a * .03; t.v *= .965; t.a += t.v; t.e.style.transform = `rotate(${t.a.toFixed(2)}deg)`; }); requestAnimationFrame(swing); };
+  seen($('rules'), v => { if (v && !on) { on = true; sy = scrollY; requestAnimationFrame(swing); } else if (!v) on = false; }); }
+
+/* ---------- Pay per bird ---------- */
+const row = $('row'), team = $('team'); let shown = [];
+function price() {
+  const k = +team.value, w = row.clientWidth, c = k <= 10 ? 0 : k * 3; $('n').textContent = k; $('cost').textContent = '$' + c; $('plan').textContent = k <= 10 ? 'Free for teams of up to 10, for as long as you like' : `a month, at $3 for each person`;
+  if (!shown.length || row.dataset.w != w) { row.dataset.w = w; row.replaceChildren(); shown = []; el('path', { d: `M0 130Q${w / 2} 176 ${w} 130`, fill: 'none', stroke: '#1d1524', 'stroke-width': 4 }, row); }
+  while (shown.length < k) { const i = shown.length, g = el('g', {}, row); el('use', { href: '#bird', x: -50, y: -65, width: 100, height: 70, style: `color:${FLOCK[i % 6][1]}` }, g); shown.push(g); if (!still) g.firstChild.animate([{ transform: 'translateY(-140px) rotate(-30deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.5,.5,1)' }); }
+  while (shown.length > k) shown.pop().remove();
+  const s = Math.min(1.25, w / k / 62); shown.forEach((g, i) => { const t = (i + .5) / k; g.setAttribute('transform', `translate(${t * w} ${130 + 92 * t * (1 - t)}) scale(${s})`); });
+}
+team.addEventListener('input', price); price(); addEventListener('resize', price);
+
+/* ---------- Murmuration ---------- */
+const cv = $('sky'), cx = cv.getContext('2d'); let P = [], cw, ch, on2 = false, mx = -1e4, my = 0, t2 = 0;
+function gather() {
+  const dpr = Math.min(2, devicePixelRatio); cw = cv.clientWidth; ch = cv.clientHeight; cv.width = cw * dpr; cv.height = ch * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const o = document.createElement('canvas'); o.width = cw; o.height = ch; const q = o.getContext('2d', { willReadFrequently: true }); let fs = ch * .5; q.font = `800 ${fs}px Gabarito`; fs *= Math.min(1, cw * .88 / q.measureText('Flockwork').width); q.font = `800 ${fs}px Gabarito`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('Flockwork', cw / 2, ch * .52);
+  const d = q.getImageData(0, 0, cw, ch).data, pts = [], g = Math.max(3, Math.sqrt(cw * ch) / 190); for (let y = 0; y < ch; y += g) for (let x = 0; x < cw; x += g) if (d[(Math.floor(y) * cw + Math.floor(x)) * 4 + 3] > 120) pts.push([x, y]);
+  P = pts.map(([x, y], i) => ({ hx: x + (Math.random() - .5) * g, hy: y + (Math.random() - .5) * g, x: still ? x : Math.random() * cw, y: still ? y : Math.random() * ch, vx: 0, vy: 0, s: Math.random() * 6.28, z: 1.3 + Math.random() * 1.6 }));
+}
+function murmur(now) {
+  if (!on2) return; cx.clearRect(0, 0, cw, ch); const c = (now - t2) / 1000 % 15, hold = c > 3.4 && c < 11.5 || still ? 1 : 0, a = now / 1000, gx = cw * (.5 + .3 * Math.sin(a * .7)), gy = ch * (.48 + .24 * Math.sin(a * 1.1)); cx.strokeStyle = '#1d0f26'; cx.lineWidth = 1.7; cx.beginPath();
+  for (const p of P) {
+    if (!still) { if (hold) { p.vx += (p.hx - p.x) * .014; p.vy += (p.hy - p.y) * .014; p.vx *= .86; p.vy *= .86; } else { const tx = gx + Math.cos(p.s + a * .9) * cw * .2 * (.4 + p.s / 6), ty = gy + Math.sin(p.s * 2 + a * 1.3) * ch * .26; p.vx += (tx - p.x) * .0016; p.vy += (ty - p.y) * .0016; p.vx *= .975; p.vy *= .975; }
+      const dx = p.x - mx, dy = p.y - my, r = dx * dx + dy * dy; if (r < 9000) { const f = (9000 - r) / 9000 * 2.4 / Math.sqrt(r + 1); p.vx += dx * f; p.vy += dy * f; } p.x += p.vx; p.y += p.vy; }
+    const f = Math.sin(now / 90 + p.s * 5) * p.z * .8; cx.moveTo(p.x - p.z * 1.5, p.y - f); cx.lineTo(p.x, p.y); cx.lineTo(p.x + p.z * 1.5, p.y - f);
+  }
+  cx.stroke(); if (!still) requestAnimationFrame(murmur);
+}
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }); cv.addEventListener('pointerleave', () => { mx = -1e4; });
+document.fonts.load('800 40px Gabarito').then(() => { gather(); seen(cv, v => { if (v && !on2) { on2 = true; t2 = performance.now(); requestAnimationFrame(murmur); } else if (!v) on2 = false; }); addEventListener('resize', () => { if (cv.clientWidth !== cw) gather(); }); });
+
+/* ---------- A day at the café ---------- */
+{
+const day = $('day'), sv = $('cafe'), inp = $('hour'), DEM = [4, 14, 30, 22, 12, 10, 26, 34, 18, 9, 8, 12, 20, 28, 24, 12, 4], KEY = [[6, 255, 190, 150], [8.5, 168, 224, 255], [15, 142, 214, 255], [18.2, 255, 196, 110], [20, 226, 112, 120], [21.2, 78, 46, 110], [22, 34, 20, 54]];
+let w, h, g0, o = {}, que = [], crew = [], old = '';
+const mv = (x, y, k, c, up) => { const g = el('g', { transform: `translate(${x} ${y}) scale(${k})` }, up), i = el('g', { class: 'mv' }, g); el('path', { d: 'M-5-6V0M4-6V0', stroke: '#1d1524', 'stroke-width': 3 }, i); el('use', { href: '#bird', x: -50, y: -65, width: 100, height: 70, style: `color:${c}` }, i); return i; };
+$('bars').innerHTML = DEM.map(d => `<i style="height:${d / 34 * 100}%"></i>`).join(''); const bars = [...$('bars').children];
+function set(t) {
+  let i = 1; while (i < KEY.length - 1 && KEY[i][0] < t) i++; const a = KEY[i - 1], b = KEY[i], k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), rgb = [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * k), lum = rgb.map(v => (v / 255) ** 2.2), L = lum[0] * .213 + lum[1] * .715 + lum[2] * .072;
+  day.style.background = `rgb(${rgb.map(Math.round)})`; day.style.color = L > .2 ? '#1d1524' : '#fff';
+  const s = (t - 6) / 14, dark = Math.max(0, Math.min(1, (t - 18.6) / 2.4)); o.sun.setAttribute('transform', `translate(${w * (.04 + .92 * s)} ${g0 + 60 - Math.sin(Math.min(1.1, s) * Math.PI) * (h * .52)})`); o.moon.setAttribute('transform', `translate(${w * .62} ${g0 - 60 - dark * h * .36})`); o.moon.style.opacity = dark; o.stars.style.opacity = dark; o.shade.style.opacity = dark * .42; o.glow.style.opacity = dark; o.lit.style.opacity = dark;
+  const at = Math.min(16, Math.floor(t - 6 + .5)), n0 = Math.min(15, Math.floor(t - 6)), d = DEM[n0] + (DEM[n0 + 1] - DEM[n0]) * Math.min(1, t - 6 - n0), staff = Math.max(1, Math.ceil(d / 8.6)), q = Math.round(t * 4) / 4, hh = Math.floor(q), text = `${hh % 12 || 12}:${String((q - hh) * 60).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}`;
+  if (text !== old) { old = text; $('hr').textContent = text; $('cu').textContent = `${Math.round(d)} customers expected`; $('st').textContent = `${staff} ${staff === 1 ? 'person' : 'people'} on shift`; bars.forEach((e, j) => e.classList.toggle('on', j === at)); que.forEach((e, j) => { const v = j < Math.round(d / 4); e.style.transform = v ? '' : 'translateX(-90px)'; e.style.opacity = v ? 1 : 0; }); crew.forEach((e, j) => { e.style.transform = j < staff ? '' : 'translateY(90px)'; }); }
+}
+function draw() {
+  w = sv.clientWidth; h = sv.clientHeight; g0 = h - 196; old = ''; sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.replaceChildren(); que = []; crew = []; const small = w < 760, z = small ? .74 : Math.min(1.12, h / 900 * 1.02), W0 = 430;
+  o.stars = el('g', { fill: '#fff' }, sv); for (let i = 0; i < 46; i++) el('circle', { cx: (i * 197.3) % w, cy: (i * 91.7) % (h * .6), r: 1 + i % 3 * .7 }, o.stars);
+  o.sun = el('g', {}, sv); el('circle', { r: small ? 52 : 86, fill: '#ffe27a' }, o.sun); o.moon = el('g', {}, sv); el('path', { d: 'M10-46A48 48 0 1046 22 40 40 0 0110-46Z', fill: '#ffeec2' }, o.moon);
+  const back = el('g', {}, sv); o.lit = el('g', { fill: '#ffd65c' }, sv); let x = -30, k = 0; while (x < w + 40) { const bw = 80 + k * 47 % 90, bh = 120 + k * 61 % 130; el('path', { d: k % 3 ? `M${x} ${g0}V${g0 - bh}H${x + bw}V${g0}Z` : `M${x} ${g0}V${g0 - bh}L${x + bw / 2} ${g0 - bh - 40}L${x + bw} ${g0 - bh}V${g0}Z`, fill: '#1d1524', opacity: k % 2 ? .13 : .2 }, back); for (let q = 0; q < 6; q++) if ((q * 5 + k) % 3) el('rect', { x: x + 16 + q % 2 * 32, y: g0 - bh + 18 + (q >> 1) * 34, width: 15, height: 19, rx: 2 }, o.lit); x += bw; k++; }
+  const c = el('g', { transform: `translate(${small ? w - W0 * z + 64 : w * .5} ${g0}) scale(${z})` }, sv); o.glow = el('path', { d: 'M130-40H400L470 0H60Z', fill: '#ffe07a' }, c);
+  el('rect', { x: 0, y: -290, width: W0, height: 290, fill: '#ff5a3c' }, c); el('rect', { x: -12, y: -312, width: W0 + 24, height: 30, rx: 6, fill: '#1d1524' }, c); const sign = el('text', { x: 24, y: -233 }, c); sign.textContent = 'The Early Bird'; el('rect', { x: 26, y: -152, width: 82, height: 152, rx: 8, fill: '#1d1524' }, c); el('rect', { x: 40, y: -138, width: 54, height: 72, rx: 5, fill: '#ffe07a' }, c); el('circle', { cx: 96, cy: -52, r: 5, fill: '#ffcd1f' }, c);
+  o.shade = el('path', { d: `M0 0V-290H${W0}V0Z`, fill: '#1d1524' }, c); const cl = el('clipPath', { id: 'pane' }, c); el('rect', { x: 130, y: -152, width: 276, height: 112, rx: 8 }, cl); el('rect', { x: 130, y: -152, width: 276, height: 112, rx: 8, fill: '#ffeaa6' }, c); const inn = el('g', { 'clip-path': 'url(#pane)' }, c); for (let i = 0; i < 4; i++) crew.push(mv(172 + i * 64, -54, .84, FLOCK[[0, 1, 4, 5][i]][1], inn)); el('rect', { x: 130, y: -60, width: 276, height: 20, fill: '#8a4b2a' }, inn);
+  for (let i = 0; i < 9; i++) el('path', { d: `M${8 + i * 46}-206H${54 + i * 46}V-160a23 23 0 01-46 0Z`, fill: i % 2 ? '#fff' : '#ffcd1f' }, c);
+  for (let i = 0; i < 9; i++) que.push(mv(-34 - i * 78, 0, .92, ['#ffffff', '#0ba287', '#ff86bd', '#2d5bff', '#ffcd1f', '#33263f', '#ff5a3c', '#ffffff', '#0ba287'][i], c));
+  set(+inp.value);
+}
+let run = false, was = 0, hold = 0; const go = t => { if (!run) return; const dt = Math.min(.05, (t - was) / 1000); was = t; if (t > hold) { tNow += dt * .62; if (tNow >= 22) tNow = 6; inp.value = tNow; set(tNow); } requestAnimationFrame(go); }; let tNow = 8;
+inp.addEventListener('input', () => { hold = performance.now() + 9000; tNow = +inp.value; set(tNow); }); new ResizeObserver(() => { if (sv.clientWidth !== w || sv.clientHeight !== h) draw(); }).observe(sv); draw();
+if (!still) seen(day, v => { if (v && !run) { run = true; was = performance.now(); requestAnimationFrame(go); } else if (!v) run = false; });
+}
+
+/* ---------- Arrivals board ---------- */
+{
+const STEP = [['DUE IN 5', 'due'], ['LANDED', 'in'], ['ON BREAK', 'due'], ['LANDED', 'in'], ['GONE HOME', '']], ROWS = [['7:00', 'MINA', 'COUNTER', 3], ['7:30', 'THEO', 'KITCHEN', -1], ['9:00', 'OLA', 'FLOOR', 1], ['9:00', 'PRIYA', 'TILL', 2], ['11:00', 'SAM', 'COUNTER', 0], ['3:00', 'INES', 'FLOOR', 0]], state = r => r[3] < 0 ? ['LATE', 'late'] : STEP[r[3]], cells = (t, n) => t.padEnd(n).split('').map(c => `<i>${c === ' ' ? '' : c}</i>`).join('');
+const rows = ROWS.map(r => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${cells(r[0].padStart(5), 5)}</span><span>${cells(r[1], 5)}</span><span class="wh">${cells(r[2], 7)}</span><span class="${state(r)[1]}">${cells(state(r)[0], 9)}</span>`; $('flap').append(b); return b; });
+const label = i => rows[i].setAttribute('aria-label', `${ROWS[i][1]}, ${ROWS[i][2]}, starts ${ROWS[i][0]}: ${state(ROWS[i])[0]}`.toLowerCase()); rows.forEach((_, i) => label(i));
+function flip(i) { const r = ROWS[i]; r[3] = r[3] < 0 ? 1 : (r[3] + 1) % 5; const [t, c] = state(r), sp = rows[i].lastChild, to = t.padEnd(9); sp.className = c; label(i); [...sp.children].forEach((e, j) => { clearInterval(e.t); const end = to[j].trim(); if (still) { e.textContent = end; return; } let k = 0; e.t = setInterval(() => { if (++k > 5 + j) { e.textContent = end; clearInterval(e.t); } else e.textContent = 'ABCDEFGHIKLMNOPRSTUW'[Math.floor(Math.random() * 20)]; }, 48); }); }
+rows.forEach((b, i) => b.addEventListener('click', () => { flip(i); reset(); })); let tm, k = 0; const reset = () => { clearInterval(tm); if (!still) tm = setInterval(() => flip([1, 4, 2, 0, 3, 5][k++ % 6]), 2600); }; seen($('flap'), v => { clearInterval(tm); if (v) reset(); }, { threshold: .3 });
+}
+
+/* ---------- Birdhouses ---------- */
+{
+const N = [['Café', C.blue, 'M18 96 100 26 182 96Z', 'Split shifts, early bakes, and a rota that knows the milk comes at six.', 0], ['Bar', '#ffcd1f', 'M22 96V62H178V96Z', 'Late closes that never run into early opens, and tips shared by the hour.', 70], ['Salon', C.white, 'M22 96A78 66 0 01178 96Z', 'Bookings on one side, chairs on the other. Nobody doubled up, nobody idle.', 24], ['Shop', C.leaf, 'M22 96V54L74 96V54L126 96V54L178 96Z', 'More hands on Saturday. Stock night goes to whoever has the van keys.', 88], ['Clinic', C.red, 'M18 96 60 44H140L182 96Z', 'The right training on every shift, checked before anyone is asked.', 40]];
+$('houses').innerHTML = N.map(([n, c, roof, , d], i) => `<button type="button" aria-pressed="${!i}" style="--d:${d}px"><svg viewBox="0 0 200 420"><rect x="91" y="240" width="18" height="190" fill="#1d1524"/><g class="home"><rect x="32" y="92" width="136" height="156" rx="10" fill="${c}"/><path d="${roof}" fill="#1d1524" stroke="#1d1524" stroke-width="8" stroke-linejoin="round"/><circle cx="100" cy="150" r="35" fill="#1d1524"/><g class="out"><use href="#bird" x="-50" y="-65" width="100" height="70" style="color:${FLOCK[(i * 2 + 4) % 6][1]}"/></g><rect x="50" y="202" width="100" height="34" rx="8" fill="#fff"/><text x="100" y="226">${n}</text></g></svg></button>`).join('');
+const hs = [...$('houses').children]; let k = 0, tm; const pick = i => { k = i; hs.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('nest').textContent = N[i][3]; }; pick(0); hs.forEach((b, i) => b.addEventListener('click', () => { pick(i); clearInterval(tm); })); if (!still) seen($('houses'), (v, ob) => { clearInterval(tm); if (v) tm = setInterval(() => pick((k + 1) % 5), 3800); });
+}
+
+/* ---------- Eggs ---------- */
+$('eggs').innerHTML = [['Do my staff have to pay?', 'No. The app is free for them. You pay for the people on your rota and nobody else.', '#ffcd1f'], ['Can I bring the rota I already have?', 'Yes. Take a photo of it or paste in the spreadsheet, and Flockwork reads the names, days and times.', '#8ed6ff'], ['What if someone doesn’t have a smartphone?', 'They get their shifts by text, and they can answer yes or no by text too.', '#ff9fcb'], ['Does it run payroll?', 'It adds up hours, breaks and holiday pay, then hands your payroll software a tidy file.', '#ff8a70'], ['Can I leave whenever I like?', 'Any month. Your rotas come with you as a spreadsheet.', '#6fd9bd']].map(([q, a, c], i) => `<details${i ? '' : ' open'}><summary><svg viewBox="0 0 60 70" aria-hidden="true"><g class="chick" style="color:${FLOCK[i % 6][1] === C.white ? C.pink : FLOCK[i % 6][1]}"><use href="#bird" x="5" y="9" width="50" height="35"/></g><path d="M6 36 16 42 24 34 32 42 40 34 48 42 54 36C56 54 46 67 30 67S4 54 6 36Z" fill="${c}"/><path class="lid" d="M6 36 16 42 24 34 32 42 40 34 48 42 54 36C52 18 42 3 30 3S8 18 6 36Z" fill="${c}"/></svg>${q}</summary><p>${a}</p></details>`).join('');
+}
+</script>
+</body>
+</html>
