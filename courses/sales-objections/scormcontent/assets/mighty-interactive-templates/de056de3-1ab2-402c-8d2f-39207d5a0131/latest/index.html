@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click-to-Reveal Cards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+    <style>
+        .ccr-root {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --bg: #1b83d4; --card: #ffffff; --accent: #ef5130; --ink: #1f2733; --tile: #e7f1fb;
+            background: var(--bg); border-radius: 26px; padding: 38px;
+            max-width: 1180px; margin: 0 auto; color: #fff;
+        }
+        .ccr-section-title { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; }
+        .ccr-section-sub { font-size: 16px; font-weight: 400; line-height: 1.5; margin: 0 0 26px; color: rgba(255,255,255,.9); max-width: 880px; }
+        .ccr-section-title p, .ccr-section-sub p { margin: 0; }
+        .ccr-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+        .ccr-card { appearance: none; border: none; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; }
+        .ccr-tile { perspective: 1200px; }
+        .ccr-tile-inner { position: relative; width: 100%; aspect-ratio: 4 / 5; transition: transform .55s cubic-bezier(.2,.85,.25,1); transform-style: preserve-3d; }
+        .ccr-card:hover .ccr-tile-inner, .ccr-card:focus-visible .ccr-tile-inner { transform: rotateY(180deg); }
+        .ccr-card:focus-visible { outline: none; }
+        .ccr-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 26px rgba(15,52,92,.18); }
+        .ccr-front { background: var(--card); }
+        .ccr-pic { width: 100%; height: 100%; background: var(--tile); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .ccr-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ccr-pic .ccr-num { font-size: 60px; font-weight: 800; color: color-mix(in srgb, var(--bg) 45%, #fff 55%); }
+        .ccr-back { background: var(--accent); transform: rotateY(180deg); color: #fff; padding: 26px; display: flex; flex-direction: column; }
+        .ccr-back h3 { margin: 0 0 12px; font-size: 20px; font-weight: 700; line-height: 1.18; }
+        .ccr-back p { margin: 0; font-size: 14px; line-height: 1.5; flex: 1; color: rgba(255,255,255,.95); }
+        .ccr-readmore { margin-top: 16px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; }
+        .ccr-label { margin-top: 14px; font-size: 18px; font-weight: 700; line-height: 1.3; min-height: 2.6em; transition: opacity .3s ease; color: #fff; }
+        .ccr-card:hover .ccr-label, .ccr-card:focus-visible .ccr-label { opacity: 0; }
+
+        /* ---- detail (renders in place of the grid, inside the component) ---- */
+        .ccr-detail { display: none; flex-direction: column; gap: 16px; opacity: 0; transform: translateY(10px); transition: opacity .3s ease, transform .42s cubic-bezier(.16,1,.3,1); }
+        .ccr-detail.ccr-open { display: flex; }
+        .ccr-detail.ccr-in { opacity: 1; transform: none; }
+        .ccr-detail:focus { outline: none; }
+
+        .ccr-nav { position: relative; background: #14619e; border-radius: 22px; padding: 8px 12px; }
+        .ccr-nav-track { display: flex; flex-wrap: nowrap; gap: 14px; overflow-x: auto; justify-content: safe center; scrollbar-width: none; padding: 6px; }
+        .ccr-nav-track::-webkit-scrollbar { width: 0; height: 0; }
+        .ccr-nav-item { appearance: none; border: none; background: none; padding: 0; margin: 0; font: inherit; cursor: pointer; position: relative; flex: 0 0 auto; border-radius: 12px; }
+        .ccr-nav-item:focus-visible { outline: none; }
+        .ccr-nav-thumb { width: 54px; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(15,52,92,.22); opacity: .55; transition: opacity .2s ease, transform .2s ease; }
+        .ccr-nav-thumb .ccr-pic { width: 100%; height: 100%; }
+        .ccr-nav-thumb .ccr-num { font-size: 20px; }
+        .ccr-nav-item:hover .ccr-nav-thumb, .ccr-nav-item:focus-visible .ccr-nav-thumb { opacity: 1; transform: translateY(-2px); }
+        .ccr-nav-item.ccr-active .ccr-nav-thumb { opacity: 1; outline: 3px solid var(--accent); outline-offset: 2px; }
+        .ccr-nav-caption { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); background: rgba(15,28,45,.96); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.3; padding: 6px 12px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .18s ease; z-index: 6; }
+        .ccr-nav-caption.ccr-show { opacity: 1; }
+
+        .ccr-stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); border-radius: 26px; background: #fff; --img-h: 400px; --pad: 28px; height: calc(var(--img-h) + var(--pad) * 2); }
+        .ccr-left { order: 1; background: #fff; color: var(--ink); padding: var(--pad) 44px var(--pad) 40px; display: flex; flex-direction: column; min-height: 0; border-radius: 0 26px 26px 0; }
+        .ccr-d-title { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.5; margin: 0 0 22px; }
+        .ccr-d-title span { background: var(--accent); color: #fff; padding: 3px 12px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+        .ccr-d-lead { font-size: 18px; font-weight: 700; line-height: 1.35; margin: 0 0 18px; }
+        .ccr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: none; }
+        .ccr-scroll::-webkit-scrollbar { width: 0; height: 0; }
+        .ccr-d-body { font-size: 15.5px; line-height: 1.6; color: #41495a; }
+        .ccr-d-body::-webkit-scrollbar { width: 0; height: 0; }
+        .ccr-d-body p { margin: 0 0 12px; }
+        .ccr-d-body ul, .ccr-d-body ol { margin: 0 0 12px; padding-left: 20px; }
+        .ccr-d-body a { color: var(--bg); }
+        .ccr-next { flex: 0 0 auto; margin-top: 18px; appearance: none; border: none; background: var(--accent); border-radius: 999px; padding: 13px 26px; font: inherit; cursor: pointer; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; transition: gap .2s ease, transform .2s ease; }
+        .ccr-next:hover { gap: 16px; transform: translateY(-1px); }
+        .ccr-right { order: 0; position: relative; z-index: 1; background: transparent; display: flex; align-items: center; justify-content: center; padding: var(--pad) 0 var(--pad) var(--pad); min-height: 0; }
+        .ccr-right .ccr-pic { height: var(--img-h); width: auto; aspect-ratio: 4 / 5; background: #fff; border-radius: 12px; box-shadow: 0 6px 16px rgba(15,52,92,.18); }
+        .ccr-fade { transition: opacity .25s ease; }
+
+        .ccr-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: none; background: rgba(31,39,51,.08); color: var(--ink); font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; transition: transform .2s ease, background .2s ease, color .2s ease; }
+        .ccr-close:hover { transform: rotate(90deg); background: var(--accent); color: #fff; }
+
+        .ccr-empty { padding: 50px; text-align: center; color: rgba(255,255,255,.85); border: 2px dashed rgba(255,255,255,.4); border-radius: 18px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ccr-tile-inner,
+            .ccr-detail,
+            .ccr-fade,
+            .ccr-label,
+            .ccr-next,
+            .ccr-close { transition: none !important; }
+        }
+
+        @media (max-width: 720px) {
+            .ccr-stage { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; min-height: 0; max-height: none; }
+            .ccr-left { padding: 30px 26px; order: 2; border-radius: 0 0 26px 26px; }
+            .ccr-right { order: 1; aspect-ratio: 16/10; align-items: stretch; padding: 24px; }
+            .ccr-right .ccr-pic { aspect-ratio: auto; max-height: none; height: 100%; }
+            .ccr-d-title { font-size: 26px; }
+            .ccr-scroll { overflow-y: visible; min-height: auto; -webkit-mask-image: none; mask-image: none; }
+            .ccr-d-body { overflow-y: visible; }
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+    <div id="app"></div>
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+        const DEFAULTS = {
+            sectionTitle: 'Six Skills That Set Great L&D Pros Apart',
+            sectionSubtitle: 'The difference between a course that gets clicked through and one that actually changes how people work comes down to a handful of habits. Tap any card to dig in.',
+            bgColor: '#1b83d4', cardColor: '#ffffff', highlightColor: '#ef5130',
+            readMoreLabel: 'Read more', nextLabel: 'Next', closeLabel: 'Close', emptyStateLabel: 'No cards yet. Add one in the editor.',
+            cards: [
+                { title: 'Start With the Right Questions', image: null, short: 'Great courses begin long before the first slide.', lead: 'The best designers are part detective.', body: '<p>Before you open Storyline or Rise, get clear on the real performance problem. What should people be able to <em>do</em> that they can\u2019t do today? Push past \u201cmake a course about X\u201d and find the gap behind the request.</p><p>Ask who the learner is, what\u2019s getting in their way, and how you\u2019ll know it worked. Those answers shape everything that follows.</p>' },
+                { title: 'Design for Performance, Not Completion', image: null, short: 'A finished course isn\u2019t the goal \u2014 a changed learner is.', lead: 'Completion is easy to measure and easy to fake.', body: '<p>Click-next compliance training checks a box but rarely changes behavior. Build for the moment learners are back on the job and need to remember what to do.</p><p>Lean on realistic scenarios, decision-making practice, and feedback that mirrors real consequences. If a learner can\u2019t use it Monday morning, rethink it.</p>' },
+                { title: 'Make It Look the Part', image: null, short: 'Clean visual design earns learners\u2019 trust.', lead: 'Looks aren\u2019t vanity \u2014 they\u2019re credibility.', body: '<p>When something looks thrown together, learners assume the content is too. Strong visual hierarchy, consistent type, restrained color, and real whitespace signal that the material is worth their attention.</p><p>You don\u2019t need to be a graphic designer. A few solid layout and contrast habits go a long way toward work that feels professional.</p>' },
+                { title: 'Work Smarter in Your Tools', image: null, short: 'Your tools should speed you up, not slow you down.', lead: 'Mastery is mostly knowing the shortcuts.', body: '<p>Storyline, Rise, and the rest reward people who learn them deeply. Reusable templates, variables, smart slide masters, and a tidy asset library save hours on every project.</p><p>Invest the time once to build patterns you\u2019ll lean on for years. Future-you will be grateful.</p>' },
+                { title: 'Build a Portfolio That Opens Doors', image: null, short: 'Your work is your strongest argument.', lead: 'Nobody hires a r\u00e9sum\u00e9 \u2014 they hire proof.', body: '<p>Whether you\u2019re job-hunting or freelancing, samples beat bullet points. Show a few polished pieces and, just as importantly, the thinking behind them.</p><p>Walk through the problem you solved, the choices you made, and the result. A portfolio that explains your process tells people exactly what it\u2019s like to work with you.</p>' },
+                { title: 'Never Stop Leveling Up', image: null, short: 'The best designers are always students too.', lead: 'This field doesn\u2019t hold still \u2014 neither should you.', body: '<p>Tools evolve, expectations rise, and yesterday\u2019s best practice becomes today\u2019s baseline. Stay curious: take courses, study work you admire, and ask for honest feedback.</p><p>A community of peers who push and support you is one of the fastest ways to grow. Surround yourself with people a step ahead.</p>' }
+            ]
+        };
+
+        const esc = (s) => (s == null ? '' : String(s));
+        function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+        function imgUrl(asset) { return asset && typeof asset === 'object' ? (asset.url || null) : (typeof asset === 'string' ? asset : null); }
+
+        function pic(card, i) {
+            const b = el('div', 'ccr-pic');
+            const url = imgUrl(card.image);
+            if (url) { const im = document.createElement('img'); im.src = url; im.alt = esc(card.title); b.appendChild(im); }
+            else b.appendChild(el('span', 'ccr-num', String(i + 1)));
+            return b;
+        }
+
+        sdk.onSdkReady(async () => {
+            const cfg = await sdk.state.getState(DEFAULTS);
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+            const root = el('div', 'ccr-root');
+            root.style.setProperty('--bg', cfg.bgColor || 'transparent');
+            root.style.setProperty('--card', cfg.cardColor || '#ffffff');
+            root.style.setProperty('--accent', cfg.highlightColor || '#ef5130');
+            const sectionTitle = cfg.sectionTitle ? el('h2', 'ccr-section-title') : null;
+            if (sectionTitle) { sectionTitle.innerHTML = cfg.sectionTitle; root.appendChild(sectionTitle); }
+            const sectionSub = cfg.sectionSubtitle ? el('p', 'ccr-section-sub') : null;
+            if (sectionSub) { sectionSub.innerHTML = cfg.sectionSubtitle; root.appendChild(sectionSub); }
+            const grid = el('div', 'ccr-grid');
+            root.appendChild(grid);
+            app.appendChild(root);
+            sdk.markAsComplete();
+
+            const cards = Array.isArray(cfg.cards) ? cfg.cards : [];
+            if (!cards.length) {
+                grid.appendChild(el('div', 'ccr-empty', cfg.emptyStateLabel || DEFAULTS.emptyStateLabel));
+                return;
+            }
+
+            // ---- detail view (inside the component so theme vars apply) ----
+            const detail = el('div', 'ccr-detail');
+            detail.setAttribute('tabindex', '-1');
+            const nav = el('div', 'ccr-nav');
+            const navTrack = el('div', 'ccr-nav-track');
+            const navCaption = el('div', 'ccr-nav-caption');
+            const setCaption = (text) => { navCaption.textContent = text; navCaption.classList.add('ccr-show'); };
+            const clearCaption = () => navCaption.classList.remove('ccr-show');
+            const navItems = cards.map((card, i) => {
+                const navLabel = esc(card.title) || ('Topic ' + (i + 1));
+                const b = el('button', 'ccr-nav-item');
+                b.setAttribute('aria-label', navLabel);
+                const thumb = el('div', 'ccr-nav-thumb');
+                thumb.appendChild(pic(card, i));
+                b.appendChild(thumb);
+                b.addEventListener('mouseenter', () => setCaption(navLabel));
+                b.addEventListener('mouseleave', clearCaption);
+                b.addEventListener('focus', () => setCaption(navLabel));
+                b.addEventListener('blur', clearCaption);
+                b.addEventListener('click', () => show(i));
+                navTrack.appendChild(b);
+                return b;
+            });
+            nav.appendChild(navTrack);
+            nav.appendChild(navCaption);
+            const stage = el('div', 'ccr-stage');
+            const left = el('div', 'ccr-left ccr-fade');
+            const dTitle = el('h3', 'ccr-d-title');
+            const dTitleSpan = el('span');
+            dTitle.appendChild(dTitleSpan);
+            const dLead = el('p', 'ccr-d-lead');
+            const dBody = el('div', 'ccr-d-body');
+            const dScroll = el('div', 'ccr-scroll');
+            const nextBtn = el('button', 'ccr-next');
+            nextBtn.appendChild(document.createTextNode(cfg.nextLabel || DEFAULTS.nextLabel));
+            nextBtn.appendChild(el('span', null, '\u2192'));
+            nextBtn.addEventListener('click', () => show((active + 1) % cards.length));
+            dScroll.appendChild(dTitle); dScroll.appendChild(dLead); dScroll.appendChild(dBody);
+            left.appendChild(dScroll); left.appendChild(nextBtn);
+            const right = el('div', 'ccr-right ccr-fade');
+            const closeBtn = el('button', 'ccr-close', '\u00d7');
+            closeBtn.setAttribute('aria-label', cfg.closeLabel || DEFAULTS.closeLabel);
+            stage.appendChild(left); stage.appendChild(right); stage.appendChild(closeBtn);
+            detail.appendChild(nav); detail.appendChild(stage);
+            root.appendChild(detail);
+
+            let active = 0, isOpen = false, triggerEl = null;
+            function updateFade() {
+                const canScroll = dScroll.scrollHeight - dScroll.clientHeight > 1;
+                const fadeTop = canScroll && dScroll.scrollTop > 1;
+                const fadeBot = canScroll && dScroll.scrollTop + dScroll.clientHeight < dScroll.scrollHeight - 1;
+                if (!fadeTop && !fadeBot) { dScroll.style.webkitMaskImage = 'none'; dScroll.style.maskImage = 'none'; return; }
+                const topStop = fadeTop ? '24px' : '0px';
+                const botStop = fadeBot ? 'calc(100% - 28px)' : '100%';
+                const mask = 'linear-gradient(to bottom, transparent 0, #000 ' + topStop + ', #000 ' + botStop + ', transparent 100%)';
+                dScroll.style.webkitMaskImage = mask;
+                dScroll.style.maskImage = mask;
+            }
+            dScroll.addEventListener('scroll', updateFade);
+            function paint(i) {
+                const c = cards[i];
+                dTitleSpan.textContent = esc(c.title) || ('Topic ' + (i + 1));
+                dLead.textContent = esc(c.lead);
+                dLead.style.display = esc(c.lead) ? '' : 'none';
+                dBody.innerHTML = c.body || ''; // author rich text
+                dScroll.scrollTop = 0;
+                right.innerHTML = '';
+                right.appendChild(pic(c, i));
+                navItems.forEach((n, k) => n.classList.toggle('ccr-active', k === i));
+                requestAnimationFrame(updateFade);
+            }
+            function show(i) {
+                active = i;
+                left.style.opacity = '0'; right.style.opacity = '0';
+                setTimeout(() => { paint(i); left.style.opacity = '1'; right.style.opacity = '1'; left.scrollTop = 0; }, 160);
+            }
+            function open(i, trigger) {
+                active = i; triggerEl = trigger || null; paint(i);
+                if (sectionTitle) sectionTitle.style.display = 'none';
+                if (sectionSub) sectionSub.style.display = 'none';
+                grid.style.display = 'none';
+                detail.classList.add('ccr-open');
+                isOpen = true;
+                requestAnimationFrame(() => requestAnimationFrame(() => detail.classList.add('ccr-in')));
+                try { detail.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { detail.scrollIntoView(); }
+                detail.focus({ preventScroll: true });
+            }
+            function close() {
+                if (!isOpen) return; isOpen = false;
+                detail.classList.remove('ccr-in');
+                setTimeout(() => {
+                    detail.classList.remove('ccr-open');
+                    grid.style.display = '';
+                    if (sectionTitle) sectionTitle.style.display = '';
+                    if (sectionSub) sectionSub.style.display = '';
+                    if (triggerEl) { try { triggerEl.focus({ preventScroll: true }); } catch (e) { triggerEl.focus(); } }
+                    try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+                }, 280);
+            }
+            closeBtn.addEventListener('click', close);
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+            // ---- grid cards ----
+            cards.forEach((card, i) => {
+                const btn = el('button', 'ccr-card');
+                const tile = el('div', 'ccr-tile');
+                const inner = el('div', 'ccr-tile-inner');
+                const front = el('div', 'ccr-face ccr-front');
+                front.appendChild(pic(card, i));
+                const back = el('div', 'ccr-face ccr-back');
+                back.appendChild(el('h3', null, esc(card.title) || ('Card ' + (i + 1))));
+                if (esc(card.short)) back.appendChild(el('p', null, esc(card.short)));
+                const rm = el('div', 'ccr-readmore');
+                rm.appendChild(document.createTextNode(cfg.readMoreLabel || DEFAULTS.readMoreLabel));
+                rm.appendChild(el('span', null, '\u2192'));
+                back.appendChild(rm);
+                inner.appendChild(front); inner.appendChild(back);
+                tile.appendChild(inner);
+                btn.appendChild(tile);
+                const label = el('div', 'ccr-label', esc(card.title) || ('Card ' + (i + 1)));
+                btn.appendChild(label);
+                btn.addEventListener('click', () => open(i, btn));
+                grid.appendChild(btn);
+            });
+        });
+    </script>
+
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "name": "Expandable Bullet Points",
+  "formElements": [
+    {
+      "type": "collection-manager",
+      "formKey": "items",
+      "itemSingularLabel": "Bullet point",
+      "itemPluralLabel": "Bullet points",
+      "itemTitleProperty": "title",
+      "maxItems": 12,
+      "itemEditorFormElements": [
+        {
+          "type": "richtext-input",
+          "formKey": "title",
+          "label": "Bullet point",
+          "labelPosition": "top",
+          "inputMinHeight": "90px"
+        },
+        {
+          "type": "richtext-input",
+          "formKey": "information",
+          "label": "Information",
+          "labelPosition": "top",
+          "inputMinHeight": "160px"
+        },
+        {
+          "type": "asset-input",
+          "formKey": "icon",
+          "accept": "image/*",
+          "label": "Information icon",
+          "helperText": "Optional. Upload an icon or small image to display inside the revealed information panel. It is treated as decorative."
+        },
+        {
+          "type": "color-input",
+          "formKey": "cardColor",
+          "label": "Information card colour",
+          "labelPosition": "top",
+          "isClearColorAvailable": true,
+          "helperText": "Optional. Override the global reveal background for this card, for example to create red, amber and green information cards."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Behaviour",
+      "formElements": [
+        {
+          "type": "selector-input",
+          "formKey": "revealMode",
+          "label": "Open bullet points",
+          "labelPosition": "top",
+          "helperText": "Choose whether learners can keep several bullet points open or view one at a time.",
+          "options": [
+            { "label": "Show all", "value": "multiple" },
+            { "label": "One at a time", "value": "single" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Appearance",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "color-input",
+          "formKey": "primaryColor",
+          "label": "Primary colour",
+          "labelPosition": "top"
+        },
+        {
+          "type": "color-input",
+          "formKey": "revealBackground",
+          "label": "Reveal background",
+          "labelPosition": "top",
+          "isClearColorAvailable": true
+        },
+        {
+          "type": "color-input",
+          "formKey": "focusColor",
+          "label": "Focus colour",
+          "labelPosition": "top"
+        }
+      ]
+    }
+  ]
+}

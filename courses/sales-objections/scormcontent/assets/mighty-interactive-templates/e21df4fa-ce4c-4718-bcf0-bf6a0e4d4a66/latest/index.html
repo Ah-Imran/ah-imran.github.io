@@ -1,0 +1,845 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Sorted</title>
+    
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #5f6b7c;
+            --line: #dce1ea;
+            --accent: #6657d9;
+            --accent-soft: #efedff;
+            --surface: #f7f8fc;
+            --card: #ffffff;
+            --success: #147d55;
+            --success-soft: #e8f7f0;
+            --error: #b5472f;
+            --error-soft: #fff0ec;
+            --cat-1: #377d6a;
+            --cat-2: #446fc0;
+            --cat-3: #aa5d34;
+            --cat-1-soft: #edf7f3;
+            --cat-2-soft: #eef3fc;
+            --cat-3-soft: #fbf1eb;
+        }
+
+        body {
+            background: transparent;
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .interactive {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .header {
+            background:
+                radial-gradient(circle at 92% 0%, var(--accent-soft) 0, transparent 42%),
+                var(--card);
+            border-bottom: 1px solid var(--line);
+            padding: clamp(22px, 4vw, 40px);
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 4vw, 2.7rem);
+            letter-spacing: -0.035em;
+            line-height: 1.08;
+            max-width: 760px;
+        }
+
+        .instructions {
+            color: var(--muted);
+            font-size: clamp(0.98rem, 2vw, 1.08rem);
+            line-height: 1.6;
+            margin-top: 14px;
+            max-width: 760px;
+        }
+
+        .content {
+            padding: clamp(18px, 4vw, 34px);
+        }
+
+        .progress-row {
+            align-items: center;
+            display: flex;
+            gap: 14px;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .progress-copy {
+            color: var(--muted);
+            flex: 0 0 auto;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            background: #e5e8ef;
+            border-radius: 999px;
+            flex: 1 1 auto;
+            height: 9px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--accent);
+            border-radius: inherit;
+            height: 100%;
+            transition: width 260ms ease;
+            width: 0;
+        }
+
+        .pool {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: clamp(16px, 3vw, 24px);
+        }
+
+        .section-heading {
+            align-items: baseline;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .section-heading h2 {
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+        }
+
+        .selection-hint {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .card-pool {
+            display: flex;
+            justify-content: center;
+        }
+
+        .feedback-card {
+            align-items: flex-start;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            color: var(--ink);
+            cursor: grab;
+            display: flex;
+            gap: 10px;
+            line-height: 1.45;
+            min-width: 0;
+            padding: 14px;
+            text-align: left;
+            transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+            max-width: 680px;
+            width: 100%;
+        }
+
+        .feedback-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 6px 18px rgba(23, 32, 51, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .feedback-card:focus-visible,
+        .category:focus-visible,
+        .restart:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .feedback-card[aria-pressed="true"] {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+
+        .grip {
+            color: var(--muted);
+            flex: 0 0 auto;
+            font-size: 1rem;
+            letter-spacing: -2px;
+            line-height: 1.2;
+        }
+
+        .feedback-banner {
+            align-items: flex-start;
+            border-radius: 12px;
+            display: none;
+            gap: 10px;
+            line-height: 1.45;
+            margin-top: 12px;
+            padding: 13px 15px;
+        }
+
+        .feedback-banner.is-visible {
+            display: flex;
+        }
+
+        .feedback-banner.is-correct {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .feedback-banner.is-incorrect {
+            background: var(--error-soft);
+            color: var(--error);
+        }
+
+        .banner-icon {
+            flex: 0 0 auto;
+            font-weight: 900;
+        }
+
+        .categories {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin-top: 18px;
+        }
+
+        .category {
+            background: var(--card);
+            border: 2px dashed var(--line);
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 16px;
+            text-align: left;
+            transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+        }
+
+        .category[data-category="cat1"] {
+            --category-color: var(--cat-1);
+            --category-soft: var(--cat-1-soft);
+        }
+
+        .category[data-category="cat2"] {
+            --category-color: var(--cat-2);
+            --category-soft: var(--cat-2-soft);
+        }
+
+        .category[data-category="cat3"] {
+            --category-color: var(--cat-3);
+            --category-soft: var(--cat-3-soft);
+        }
+
+        .category:hover,
+        .category.is-over {
+            background: var(--category-soft);
+            border-color: var(--category-color);
+            transform: translateY(-2px);
+        }
+
+        .category-heading {
+            align-items: center;
+            display: flex;
+            gap: 9px;
+        }
+
+        .category-dot {
+            background: var(--category-color);
+            border-radius: 999px;
+            flex: 0 0 auto;
+            height: 11px;
+            width: 11px;
+        }
+
+        .category h3 {
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+        }
+
+        .category-description {
+            color: var(--muted);
+            font-size: 0.84rem;
+            line-height: 1.45;
+            margin-top: 7px;
+        }
+
+        .category-count {
+            background: var(--category-soft);
+            border-radius: 999px;
+            color: var(--category-color);
+            display: inline-flex;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 14px;
+            padding: 6px 10px;
+            width: fit-content;
+        }
+
+        .completion {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            display: none;
+            margin-top: 18px;
+            padding: clamp(20px, 4vw, 30px);
+            text-align: center;
+        }
+
+        .completion.is-visible {
+            display: block;
+        }
+
+        .completion-icon {
+            align-items: center;
+            background: var(--success-soft);
+            border-radius: 999px;
+            color: var(--success);
+            display: inline-flex;
+            font-size: 1.4rem;
+            font-weight: 900;
+            height: 48px;
+            justify-content: center;
+            margin-bottom: 12px;
+            width: 48px;
+        }
+
+        .completion h2 {
+            font-size: 1.35rem;
+        }
+
+        .completion p {
+            color: var(--muted);
+            line-height: 1.55;
+            margin: 8px auto 0;
+            max-width: 620px;
+        }
+
+        .restart {
+            background: var(--accent);
+            border: 0;
+            border-radius: 999px;
+            color: #ffffff;
+            cursor: pointer;
+            font-weight: 800;
+            margin-top: 18px;
+            padding: 11px 19px;
+        }
+
+        .restart:hover {
+            filter: brightness(0.94);
+        }
+
+        .shake {
+            animation: shake 260ms ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            33% { transform: translateX(-5px); }
+            66% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 760px) {
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .category {
+                min-height: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .feedback-card,
+            .category,
+            .progress-fill {
+                transition: none;
+            }
+
+            .shake {
+                animation: none;
+            }
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+    <main class="interactive" id="interactive">
+        <header class="header">
+            <h1 id="title"></h1>
+            <p class="instructions" id="instructions"></p>
+        </header>
+
+        <div class="content">
+            <div class="progress-row">
+                <div class="progress-track" aria-hidden="true">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-copy" id="progressCopy"></div>
+            </div>
+
+            <section class="pool" aria-labelledby="poolHeading">
+                <div class="section-heading">
+                    <h2 id="poolHeading"></h2>
+                    <span class="selection-hint" id="selectionHint"></span>
+                </div>
+                <div class="card-pool" id="cardPool"></div>
+                <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="polite">
+                    <span class="banner-icon" id="bannerIcon" aria-hidden="true"></span>
+                    <span id="bannerText"></span>
+                </div>
+            </section>
+
+            <section class="categories" id="categories" aria-label="Feedback categories"></section>
+
+            <section class="completion" id="completion" aria-live="polite">
+                <div class="completion-icon" aria-hidden="true">✓</div>
+                <h2 id="completionTitle"></h2>
+                <p id="completionMessage"></p>
+                <button class="restart" id="restart" type="button"></button>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+
+        sdk.onSdkReady(async () => {
+            sdk.registerTracking({
+                completion: { description: 'Completes when every feedback card is sorted correctly' },
+                tracking: { description: 'Records each feedback card category choice as it happens' },
+            });
+
+            const defaults = {
+                title: 'Sort the feedback',
+                instructions: 'Choose a feedback card, then place it in the category where it belongs. You’ll get feedback right away.',
+                poolHeading: 'Feedback to sort',
+                category1Label: 'Reinforcing',
+                category1Description: 'Recognizes what worked and encourages it to continue.',
+                category1Color: '#377D6A',
+                category1Cards: [
+                    {
+                        text: 'Your summary was concise and made the recommendation easy to understand.',
+                        explanation: 'This names a successful behavior and explains its positive impact.'
+                    },
+                    {
+                        text: 'You invited quieter teammates into the discussion, which helped us hear more perspectives.',
+                        explanation: 'This recognizes a specific behavior worth repeating.'
+                    }
+                ],
+                category2Label: 'Constructive',
+                category2Description: 'Names a specific improvement and offers a useful next step.',
+                category2Color: '#446FC0',
+                category2Cards: [
+                    {
+                        text: 'Next time, lead with the decision you need so the group can focus the discussion.',
+                        explanation: 'This identifies a clear change and gives an actionable next step.'
+                    },
+                    {
+                        text: 'The report is thorough. Adding a one-paragraph overview would help leaders find the key points faster.',
+                        explanation: 'This is specific, balanced, and focused on improvement.'
+                    },
+                    {
+                        text: 'Pause after asking a question so others have enough time to think before you answer it yourself.',
+                        explanation: 'This describes an observable behavior and a practical adjustment.'
+                    }
+                ],
+                category3Label: 'Unhelpful',
+                category3Description: 'Is vague, personal, or gives no clear way forward.',
+                category3Color: '#AA5D34',
+                category3Cards: [
+                    {
+                        text: 'You need to be more professional.',
+                        explanation: 'This is vague and does not describe a behavior the person can change.'
+                    },
+                    {
+                        text: 'That presentation was bad.',
+                        explanation: 'This judges the result without offering evidence or a useful next step.'
+                    },
+                    {
+                        text: 'You are not a natural leader.',
+                        explanation: 'This labels the person instead of addressing a specific behavior.'
+                    }
+                ],
+                correctFeedback: 'That’s right.',
+                incorrectFeedback: 'Not quite—try another category.',
+                completionTitle: 'Nicely sorted',
+                completionMessage: 'You identified feedback that reinforces, redirects, and needs a clearer approach.',
+                restartLabel: 'Sort again',
+                progressLabel: 'sorted',
+                idleSelectionHint: 'Select or drag a card',
+                activeSelectionHint: 'Card selected—choose a category',
+                shuffleCards: true,
+                accentColor: '#6657D9',
+                backgroundColor: '#F7F8FC'
+            };
+
+            const config = await sdk.state.getState(defaults);
+            initialize(config);
+        });
+
+        function initialize(config) {
+            const state = {
+                config,
+                selectedId: null,
+                placed: new Set(),
+                startedAt: performance.now(),
+                cards: [],
+                categories: []
+            };
+
+            state.categories = [
+                {
+                    id: 'cat1',
+                    label: valueOr(config.category1Label, 'Reinforcing'),
+                    description: valueOr(config.category1Description, ''),
+                    color: validColor(config.category1Color, '#377D6A'),
+                    cards: listOrEmpty(config.category1Cards)
+                },
+                {
+                    id: 'cat2',
+                    label: valueOr(config.category2Label, 'Constructive'),
+                    description: valueOr(config.category2Description, ''),
+                    color: validColor(config.category2Color, '#446FC0'),
+                    cards: listOrEmpty(config.category2Cards)
+                },
+                {
+                    id: 'cat3',
+                    label: valueOr(config.category3Label, 'Unhelpful'),
+                    description: valueOr(config.category3Description, ''),
+                    color: validColor(config.category3Color, '#AA5D34'),
+                    cards: listOrEmpty(config.category3Cards)
+                }
+            ];
+
+            state.cards = state.categories.flatMap((category, categoryIndex) =>
+                category.cards
+                    .filter(card => card && String(card.text || '').trim())
+                    .map((card, cardIndex) => ({
+                        id: 'card_' + (categoryIndex + 1) + '_' + (cardIndex + 1),
+                        text: String(card.text).trim(),
+                        explanation: valueOr(card.explanation, ''),
+                        correctCategory: category.id
+                    }))
+            );
+
+            if (config.shuffleCards !== false) {
+                shuffle(state.cards);
+            }
+
+            applyTheme(config, state.categories);
+            renderStaticCopy(config);
+            renderCategories(state);
+            renderCards(state);
+            updateProgress(state);
+            bindRestart(state);
+        }
+
+        function applyTheme(config, categories) {
+            const root = document.documentElement;
+            const accent = validColor(config.accentColor, '#6657D9');
+            root.style.setProperty('--accent', accent);
+            root.style.setProperty('--accent-soft', colorWithAlpha(accent, '18'));
+            root.style.setProperty('--surface', validColor(config.backgroundColor, 'transparent'));
+
+            categories.forEach((category, index) => {
+                root.style.setProperty('--cat-' + (index + 1), category.color);
+                root.style.setProperty('--cat-' + (index + 1) + '-soft', colorWithAlpha(category.color, '16'));
+            });
+        }
+
+        function renderStaticCopy(config) {
+            setText('title', valueOr(config.title, 'Sort the feedback'));
+            setText('instructions', valueOr(config.instructions, 'Choose a card, then select a category.'));
+            setText('poolHeading', valueOr(config.poolHeading, 'Feedback to sort'));
+            setText('completionTitle', valueOr(config.completionTitle, 'Nicely sorted'));
+            setText('completionMessage', valueOr(config.completionMessage, 'You sorted every card correctly.'));
+            setText('restart', valueOr(config.restartLabel, 'Sort again'));
+        }
+
+        function renderCategories(state) {
+            const container = document.getElementById('categories');
+            container.replaceChildren();
+
+            state.categories.forEach(category => {
+                const zone = document.createElement('div');
+                zone.className = 'category';
+                zone.dataset.category = category.id;
+                zone.tabIndex = 0;
+                zone.setAttribute('role', 'button');
+                zone.setAttribute('aria-label', 'Place selected feedback in ' + category.label);
+
+                const heading = document.createElement('div');
+                heading.className = 'category-heading';
+
+                const dot = document.createElement('span');
+                dot.className = 'category-dot';
+                dot.setAttribute('aria-hidden', 'true');
+
+                const title = document.createElement('h3');
+                title.textContent = category.label;
+
+                const description = document.createElement('p');
+                description.className = 'category-description';
+                description.textContent = category.description;
+
+                const count = document.createElement('span');
+                count.className = 'category-count';
+                count.id = 'count-' + category.id;
+                count.textContent = '0 ' + valueOr(state.config.progressLabel, 'sorted');
+
+                heading.append(dot, title);
+                zone.append(heading, description, count);
+
+                zone.addEventListener('click', () => placeSelected(state, category.id));
+                zone.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        placeSelected(state, category.id);
+                    }
+                });
+                zone.addEventListener('dragover', event => {
+                    event.preventDefault();
+                    zone.classList.add('is-over');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+                zone.addEventListener('drop', event => {
+                    event.preventDefault();
+                    zone.classList.remove('is-over');
+                    const cardId = event.dataTransfer.getData('text/plain') || state.selectedId;
+                    if (cardId) attemptPlacement(state, cardId, category.id);
+                });
+
+                container.append(zone);
+            });
+        }
+
+        function renderCards(state) {
+            const pool = document.getElementById('cardPool');
+            pool.replaceChildren();
+
+            const card = state.cards.find(item => !state.placed.has(item.id));
+            if (card) {
+                const button = document.createElement('button');
+                button.className = 'feedback-card';
+                button.type = 'button';
+                button.dataset.cardId = card.id;
+                button.draggable = true;
+                button.setAttribute('aria-pressed', String(state.selectedId === card.id));
+
+                const grip = document.createElement('span');
+                grip.className = 'grip';
+                grip.setAttribute('aria-hidden', 'true');
+                grip.textContent = '⠿';
+
+                const copy = document.createElement('span');
+                copy.textContent = card.text;
+
+                button.append(grip, copy);
+                button.addEventListener('click', () => selectCard(state, card.id));
+                button.addEventListener('dragstart', event => {
+                    selectCard(state, card.id);
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', card.id);
+                });
+                pool.append(button);
+            }
+
+            const hint = document.getElementById('selectionHint');
+            hint.textContent = state.selectedId
+                ? valueOr(state.config.activeSelectionHint, 'Card selected—choose a category')
+                : valueOr(state.config.idleSelectionHint, 'Select or drag a card');
+        }
+
+        function selectCard(state, cardId) {
+            if (state.placed.has(cardId)) return;
+            state.selectedId = state.selectedId === cardId ? null : cardId;
+            syncCardSelection(state);
+            if (state.selectedId) {
+                hideFeedback();
+            }
+        }
+
+        function syncCardSelection(state) {
+            document.querySelectorAll('.feedback-card').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.cardId === state.selectedId));
+            });
+            document.getElementById('selectionHint').textContent = state.selectedId
+                ? valueOr(state.config.activeSelectionHint, 'Card selected—choose a category')
+                : valueOr(state.config.idleSelectionHint, 'Select or drag a card');
+        }
+
+        function placeSelected(state, categoryId) {
+            if (!state.selectedId) return;
+            attemptPlacement(state, state.selectedId, categoryId);
+        }
+
+        function attemptPlacement(state, cardId, categoryId) {
+            const card = state.cards.find(item => item.id === cardId);
+            const category = state.categories.find(item => item.id === categoryId);
+            if (!card || !category || state.placed.has(cardId)) return;
+
+            const isCorrect = card.correctCategory === categoryId;
+            recordChoice(state, card, categoryId, isCorrect);
+
+            if (!isCorrect) {
+                showFeedback('incorrect', valueOr(state.config.incorrectFeedback, 'Not quite—try another category.'));
+                const button = document.querySelector('[data-card-id="' + cardId + '"]');
+                if (button) {
+                    button.classList.remove('shake');
+                    void button.offsetWidth;
+                    button.classList.add('shake');
+                    button.focus();
+                }
+                return;
+            }
+
+            state.placed.add(cardId);
+            state.selectedId = null;
+            updateCategoryCount(state, category);
+            renderCards(state);
+            showFeedback(
+                'correct',
+                [valueOr(state.config.correctFeedback, 'That’s right.'), card.explanation].filter(Boolean).join(' ')
+            );
+            updateProgress(state);
+
+            if (state.placed.size === state.cards.length && state.cards.length > 0) {
+                finish(state);
+            }
+        }
+
+        function updateCategoryCount(state, category) {
+            const count = state.cards.filter(card =>
+                card.correctCategory === category.id && state.placed.has(card.id)
+            ).length;
+            document.getElementById('count-' + category.id).textContent =
+                count + ' ' + valueOr(state.config.progressLabel, 'sorted');
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedbackBanner');
+            banner.className = 'feedback-banner is-visible is-' + type;
+            document.getElementById('bannerIcon').textContent = type === 'correct' ? '✓' : '↻';
+            document.getElementById('bannerText').textContent = message;
+        }
+
+        function hideFeedback() {
+            const banner = document.getElementById('feedbackBanner');
+            banner.className = 'feedback-banner';
+            document.getElementById('bannerText').textContent = '';
+        }
+
+        function updateProgress(state) {
+            const total = state.cards.length;
+            const complete = state.placed.size;
+            const percentage = total ? Math.round((complete / total) * 100) : 0;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressCopy').textContent =
+                complete + ' / ' + total + ' ' + valueOr(state.config.progressLabel, 'sorted');
+        }
+
+        function finish(state) {
+            hideFeedback();
+            const completion = document.getElementById('completion');
+            completion.classList.add('is-visible');
+            sdk.markAsComplete();
+            completion.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+            document.getElementById('restart').focus({ preventScroll: true });
+        }
+
+        function bindRestart(state) {
+            document.getElementById('restart').addEventListener('click', () => {
+                state.selectedId = null;
+                state.placed.clear();
+                state.startedAt = performance.now();
+                if (state.config.shuffleCards !== false) shuffle(state.cards);
+                document.getElementById('completion').classList.remove('is-visible');
+                hideFeedback();
+                renderCategories(state);
+                renderCards(state);
+                updateProgress(state);
+                const firstCard = document.querySelector('.feedback-card');
+                if (firstCard) firstCard.focus();
+            });
+        }
+
+        async function recordChoice(state, card, selectedCategory, isCorrect) {
+            if (!sdk.tracking?.isAvailable) return;
+            const latencySeconds = Math.max(1, Math.round((performance.now() - state.startedAt) / 1000));
+
+            try {
+                await sdk.tracking.upsertInteraction({
+                    interactionId: card.id,
+                    type: 'choice',
+                    description: card.text,
+                    choices: state.categories.map(category => ({
+                        id: category.id,
+                        description: category.label
+                    })),
+                    correctResponse: [card.correctCategory],
+                    response: [selectedCategory],
+                    result: isCorrect ? 'correct' : 'incorrect',
+                    event: 'answered',
+                    latency: 'PT' + latencySeconds + 'S',
+                    overridePreviousResult: true
+                });
+            } catch (error) {
+                console.warn('Feedback sorting choice could not be tracked.', error);
+            }
+        }
+
+        function valueOr(value, fallback) {
+            return value === null || value === undefined || value === '' ? fallback : String(value);
+        }
+
+        function listOrEmpty(value) {
+            return Array.isArray(value) ? value : [];
+        }
+
+        function setText(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+
+        function validColor(value, fallback) {
+            if (value === null || value === '') return fallback;
+            const color = String(value).trim();
+            return /^#[0-9a-f]{6}$/i.test(color) ? color : fallback;
+        }
+
+        function colorWithAlpha(color, alpha) {
+            return /^#[0-9a-f]{6}$/i.test(color) ? color + alpha : color;
+        }
+
+        function shuffle(items) {
+            for (let i = items.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+        }
+
+        function reducedMotion() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+    </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

@@ -1,0 +1,250 @@
+{
+    "version": 1,
+    "name": "Photo with floating card",
+    "formElements": [
+        {
+            "type": "panel",
+            "headerTitle": "Content",
+            "expandable": true,
+            "collapsed": false,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo",
+                    "accept": "image/*",
+                    "label": "Photo",
+                    "helperText": "Fills the whole block behind the card. Landscape, at least 1600px wide, looks best."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "photoAlt",
+                    "label": "Photo description",
+                    "helperText": "Read aloud by screen readers. Leave blank if the photo is purely decorative."
+                },
+                {
+                    "type": "richtext-input",
+                    "formKey": "heading",
+                    "label": "Heading",
+                    "inputMinHeight": "80px"
+                },
+                {
+                    "type": "richtext-input",
+                    "formKey": "body",
+                    "label": "Body",
+                    "inputMinHeight": "120px"
+                },
+                {
+                    "type": "richtext-input",
+                    "formKey": "footnote",
+                    "label": "Footnote",
+                    "inputMinHeight": "60px"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card position and size",
+            "expandable": true,
+            "collapsed": false,
+            "formElements": [
+                {
+                    "type": "slider-input",
+                    "formKey": "cardX",
+                    "label": "Left to right",
+                    "minValue": 0,
+                    "maxValue": 100,
+                    "stepSize": 1,
+                    "helperText": "0 pins the card to the left edge, 100 to the right edge, 50 centers it."
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "cardY",
+                    "label": "Top to bottom",
+                    "minValue": 0,
+                    "maxValue": 100,
+                    "stepSize": 1,
+                    "helperText": "0 pins the card to the top, 100 to the bottom, 50 centers it."
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "cardWidth",
+                    "label": "Card width",
+                    "minValue": 25,
+                    "maxValue": 90,
+                    "stepSize": 1,
+                    "helperText": "Percent of the block's width. On phones the card always spans the full width."
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "cardPadding",
+                    "label": "Space inside the card",
+                    "minValue": 16,
+                    "maxValue": 72,
+                    "stepSize": 2,
+                    "helperText": "Padding between the card edge and its text, in pixels."
+                },
+                {
+                    "type": "selector-input",
+                    "formKey": "blockShape",
+                    "label": "Photo shape",
+                    "helperText": "The block grows taller automatically if the card needs more room.",
+                    "options": [
+                        { "label": "Wide (16:9)", "value": "16 / 9" },
+                        { "label": "Cinematic (21:9)", "value": "21 / 9" },
+                        { "label": "Classic (3:2)", "value": "3 / 2" },
+                        { "label": "Standard (4:3)", "value": "4 / 3" },
+                        { "label": "Square (1:1)", "value": "1 / 1" }
+                    ]
+                },
+                {
+                    "type": "selector-input",
+                    "formKey": "photoFocus",
+                    "label": "Keep this part of the photo in view",
+                    "helperText": "When the photo gets cropped to fit, this area stays visible.",
+                    "options": [
+                        { "label": "Center", "value": "center" },
+                        { "label": "Top", "value": "top" },
+                        { "label": "Bottom", "value": "bottom" },
+                        { "label": "Left", "value": "left" },
+                        { "label": "Right", "value": "right" }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Styling",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "panel",
+                    "headerTitle": "Spacing",
+                    "expandable": true,
+                    "collapsed": true,
+                    "formElements": [
+                        {
+                            "type": "slider-input",
+                            "formKey": "edgeInset",
+                            "label": "Space from photo edges",
+                            "minValue": 0,
+                            "maxValue": 80,
+                            "stepSize": 2,
+                            "helperText": "Minimum gap between the card and the edge of the photo, in pixels."
+                        }
+                    ]
+                },
+                {
+                    "type": "panel",
+                    "headerTitle": "Card",
+                    "expandable": true,
+                    "collapsed": true,
+                    "formElements": [
+                        {
+                            "type": "color-input",
+                            "formKey": "cardColor",
+                            "label": "Card color",
+                            "isClearColorAvailable": true,
+                            "helperText": "Clear to return to the default bubblegum pink."
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "cardOpacity",
+                            "label": "Card see-through",
+                            "minValue": 0,
+                            "maxValue": 40,
+                            "stepSize": 5,
+                            "helperText": "0 is fully solid. Higher numbers let the photo show through the card."
+                        },
+                        {
+                            "type": "selector-input",
+                            "formKey": "cornerStyle",
+                            "label": "Corner style",
+                            "helperText": "Notched clips each corner at an angle, like a ticket.",
+                            "options": [
+                                { "label": "Notched", "value": "notched" },
+                                { "label": "Rounded", "value": "rounded" },
+                                { "label": "Square", "value": "square" }
+                            ]
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "notchSize",
+                            "label": "Notch size",
+                            "minValue": 4,
+                            "maxValue": 40,
+                            "stepSize": 1,
+                            "helperText": "How deep each corner is clipped, in pixels.",
+                            "visibilityCondition": {
+                                "operator": "and",
+                                "conditions": [
+                                    { "fieldPath": "$form.cornerStyle", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "notched" } }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "cornerRadius",
+                            "label": "Corner roundness",
+                            "minValue": 4,
+                            "maxValue": 40,
+                            "stepSize": 1,
+                            "helperText": "Corner radius in pixels.",
+                            "visibilityCondition": {
+                                "operator": "and",
+                                "conditions": [
+                                    { "fieldPath": "$form.cornerStyle", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "rounded" } }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "toggle-input",
+                            "formKey": "showShadow",
+                            "label": "Soft shadow",
+                            "helperText": "On lifts the card off the photo with a soft shadow. Off keeps it flat."
+                        }
+                    ]
+                },
+                {
+                    "type": "panel",
+                    "headerTitle": "Heading",
+                    "expandable": true,
+                    "collapsed": true,
+                    "formElements": [
+                        {
+                            "type": "selector-input",
+                            "formKey": "headingCase",
+                            "label": "Letter case",
+                            "helperText": "Change size, font, and color with the rich-text toolbar.",
+                            "options": [
+                                { "label": "As typed", "value": "none" },
+                                { "label": "UPPERCASE", "value": "uppercase" },
+                                { "label": "lowercase", "value": "lowercase" },
+                                { "label": "Title Case", "value": "capitalize" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "panel",
+                    "headerTitle": "Body",
+                    "expandable": true,
+                    "collapsed": true,
+                    "formElements": [
+                        {
+                            "type": "selector-input",
+                            "formKey": "bodyCase",
+                            "label": "Letter case",
+                            "helperText": "Change size, font, and color with the rich-text toolbar.",
+                            "options": [
+                                { "label": "As typed", "value": "none" },
+                                { "label": "UPPERCASE", "value": "uppercase" },
+                                { "label": "lowercase", "value": "lowercase" }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

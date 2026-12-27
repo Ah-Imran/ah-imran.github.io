@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typewriter Text Effect</title>
+    <style>
+        body {
+            background: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        #wrapper {
+            padding: 1.5em;
+        }
+
+        #typewriter-display {
+            font-family: monospace;
+        }
+
+        #tw-content p:first-child { margin-top: 0; }
+        #tw-content p:last-child  { margin-bottom: 0; }
+
+        #tw-content {
+            display: block;
+        }
+
+        .tw-cursor {
+            position: fixed;
+            width: 2px;
+            background: currentColor;
+            pointer-events: none;
+            animation: blink 0.75s step-end infinite;
+            transform: translateY(1px);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tw-cursor { animation: none; }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+    <div id="wrapper">
+        <div id="typewriter-display" aria-hidden="true">
+            <div id="tw-text"><div id="tw-content"></div></div>
+            <span class="tw-cursor" id="tw-cursor">&nbsp;</span>
+        </div>
+        <div id="sr-content" class="sr-only"></div>
+    </div>
+
+    <script>
+    const sdk = window.mightyInteractiveSdk;
+
+    sdk.onSdkReady(async () => {
+        const config = await sdk.state.getState({
+            phrases: [
+                { text: '<p>The quick brown fox jumps over the lazy dog.</p>' },
+                { text: '<p>Learning is a lifelong journey.</p>' }
+            ],
+            typingSpeed: 'medium',
+            pauseBetweenPhrases: 2,
+            loop: true,
+            backgroundColor: null,
+            borderRadius: 8
+        });
+
+        // ── Appearance ─────────────────────────────────────────────────
+        const wrapper = document.getElementById('wrapper');
+        if (config.backgroundColor) {
+            wrapper.style.backgroundColor = config.backgroundColor;
+        }
+        const radius = config.borderRadius ?? 8;
+        wrapper.style.borderRadius = radius + 'px';
+
+        // ── Speed map ─────────────────────────────────────────────────
+        const speedMap = { slow: 90, medium: 45, fast: 18 };
+        const charDelay = speedMap[config.typingSpeed] ?? 45;
+        const backspaceDelay = Math.round(charDelay * 0.5);
+        const pauseAfterType  = (config.pauseBetweenPhrases ?? 2) * 1000;
+        const pauseAfterErase = 400;
+
+        // ── Phrases ───────────────────────────────────────────────────
+        const phrases = (config.phrases || []).map(p => p.text || '').filter(Boolean);
+        if (!phrases.length) {
+            sdk.markAsComplete();
+            return;
+        }
+
+        // ── DOM refs ──────────────────────────────────────────────────
+        const textNode = document.getElementById('tw-content');
+        const cursorEl = document.getElementById('tw-cursor');
+
+        // ── Cursor placement via sentinel ────────────────────────────
+        const sentinel = document.createElement('span');
+        sentinel.style.cssText = 'display:inline;font-size:inherit;line-height:inherit;width:0;overflow:hidden;';
+        sentinel.innerHTML = '&#8203;';
+
+        function placeCursor() {
+            requestAnimationFrame(() => {
+                // Always detach first to avoid HierarchyRequestError if the
+                // sentinel is still in the DOM from a previous tick.
+                if (sentinel.parentNode) sentinel.parentNode.removeChild(sentinel);
+                const lastInline = findLastInlineLeaf(textNode);
+                (lastInline || textNode).appendChild(sentinel);
+                const rect = sentinel.getBoundingClientRect();
+                if (rect.width !== 0 || rect.height !== 0) {
+                    cursorEl.style.left   = rect.left + 'px';
+                    cursorEl.style.top    = rect.top + 'px';
+                    cursorEl.style.height = rect.height + 'px';
+                }
+            });
+        }
+
+        function findLastInlineLeaf(root) {
+            let node = root;
+            while (node.lastChild) {
+                const last = node.lastChild;
+                if (last.nodeType === Node.TEXT_NODE) return node;
+                if (last.nodeType === Node.ELEMENT_NODE) {
+                    node = last;
+                } else {
+                    break;
+                }
+            }
+            return node === root ? null : node;
+        }
+
+        window.addEventListener('resize', placeCursor);
+
+        // ── Screen reader: stable full-text node, hidden from visual display ──
+        const srContent = document.getElementById('sr-content');
+        srContent.innerHTML = phrases.map(stripMistakeGroups).join(' ');
+
+        // ── Reduced motion: show last phrase statically, skip animation ─────
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+            textNode.innerHTML = stripMistakeGroups(phrases[phrases.length - 1]);
+            cursorEl.style.display = 'none';
+            sdk.markAsComplete();
+            return;
+        }
+
+        // ── Engine utilities ─────────────────────────────────────────
+        const template = document.createElement('div');
+
+        function wait(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        function indexTextNodes(root) {
+            const result = [];
+            function walk(node, path) {
+                node.childNodes.forEach((child, i) => {
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        result.push({ path: [...path, i], chars: [...child.textContent] });
+                    } else {
+                        walk(child, [...path, i]);
+                    }
+                });
+            }
+            walk(root, []);
+            return result;
+        }
+
+        function nodeAtPath(root, path) {
+            return path.reduce((n, i) => n.childNodes[i], root);
+        }
+
+        // ── Mistake syntax: [[a|b|c]] → sentinel span ────────────────
+        function encodeMistakeGroups(html) {
+            return html.replace(/\[\[([^\]]+?)\]\]/g, (_, inner) => {
+                const encoded = inner.split('|').join('\x1f');
+                return `<span data-tw-group="${encoded}"></span>`;
+            });
+        }
+
+        // For reduced-motion: extract only the final (correct) value from each group.
+        function stripMistakeGroups(html) {
+            return html.replace(/\[\[([^\]]+?)\]\]/g, (_, inner) => {
+                const parts = inner.split('|');
+                return parts[parts.length - 1];
+            });
+        }
+
+        let hasCompleted = false;
+
+        // ── typePhrase ──────────────────────────────────────────────
+        async function typePhrase(html) {
+            template.innerHTML = encodeMistakeGroups(html);
+
+            // Index non-sentinel text nodes only
+            const textNodeIndex = [];
+            function indexNonSentinel(node, path) {
+                node.childNodes.forEach((child, i) => {
+                    const childPath = [...path, i];
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        if (!child.parentNode.dataset || child.parentNode.dataset.twGroup === undefined) {
+                            textNodeIndex.push({ path: childPath, chars: [...child.textContent] });
+                        }
+                    } else if (child.nodeType === Node.ELEMENT_NODE) {
+                        if (!child.dataset || child.dataset.twGroup === undefined) {
+                            indexNonSentinel(child, childPath);
+                        }
+                    }
+                });
+            }
+            indexNonSentinel(template, []);
+
+            const revealMap = new Map(textNodeIndex.map(({ path }) => [path.join(','), 0]));
+            const sentinelEls = [...template.querySelectorAll('[data-tw-group]')];
+            const groupText = new Map(sentinelEls.map((el, i) => [i, '']));
+
+            // Only render blocks 0..activeBlock; future blocks are stripped
+            let activeBlock = 0;
+
+            function render() {
+                const clone = template.cloneNode(true);
+                textNodeIndex.forEach(({ path: p, chars }) => {
+                    nodeAtPath(clone, p).textContent = chars.slice(0, revealMap.get(p.join(','))).join('');
+                });
+                clone.querySelectorAll('[data-tw-group]').forEach((s, i) => {
+                    s.replaceWith(document.createTextNode(groupText.get(i) || ''));
+                });
+                [...clone.childNodes].forEach((child, i) => {
+                    if (i > activeBlock) child.remove();
+                });
+                textNode.innerHTML = clone.innerHTML;
+                placeCursor();
+            }
+
+            render();
+
+            // Build action list tagged with top-level block index
+            const textByPath = new Map(textNodeIndex.map(e => [e.path.join(','), e]));
+            const actions = [];
+
+            function walkActions(node, path, blockIdx) {
+                node.childNodes.forEach((child, i) => {
+                    const childPath = [...path, i];
+                    const thisBlock = path.length === 0 ? i : blockIdx;
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        const key = childPath.join(',');
+                        const entry = textByPath.get(key);
+                        if (entry && entry.chars.length) {
+                            actions.push({ type: 'text', pathKey: key, chars: entry.chars, blockIdx: thisBlock });
+                        }
+                    } else if (child.nodeType === Node.ELEMENT_NODE) {
+                        if (child.dataset && child.dataset.twGroup !== undefined) {
+                            const attempts = child.dataset.twGroup.split('\x1f');
+                            const idx = sentinelEls.indexOf(child);
+                            actions.push({ type: 'group', attempts, idx, blockIdx: thisBlock });
+                        } else {
+                            walkActions(child, childPath, thisBlock);
+                        }
+                    }
+                });
+            }
+            walkActions(template, [], 0);
+
+            for (const action of actions) {
+                if (action.blockIdx > activeBlock) {
+                    activeBlock = action.blockIdx;
+                    render();
+                }
+
+                if (action.type === 'text') {
+                    for (let i = 0; i < action.chars.length; i++) {
+                        revealMap.set(action.pathKey, i + 1);
+                        render();
+                        await wait(charDelay);
+                    }
+                } else {
+                    const { attempts, idx } = action;
+                    for (let ai = 0; ai < attempts.length; ai++) {
+                        const attempt = attempts[ai];
+                        const isLast = ai === attempts.length - 1;
+                        for (let i = 0; i < attempt.length; i++) {
+                            groupText.set(idx, attempt.slice(0, i + 1));
+                            render();
+                            await wait(charDelay);
+                        }
+                        if (!isLast) {
+                            await wait(Math.round(charDelay * 4));
+                            for (let i = attempt.length - 1; i >= 0; i--) {
+                                groupText.set(idx, attempt.slice(0, i));
+                                render();
+                                await wait(backspaceDelay);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── erasePhrase ────────────────────────────────────────────
+        async function erasePhrase() {
+            const eraseTemplate = document.createElement('div');
+            eraseTemplate.innerHTML = textNode.innerHTML;
+            const eraseIndex = indexTextNodes(eraseTemplate);
+            const revealMap = new Map(eraseIndex.map(({ path, chars }) => [path.join(','), chars.length]));
+
+            const topCount = eraseTemplate.childNodes.length;
+            let activeBlock = topCount - 1;
+
+            // Tag each text node with its top-level block index (path[0])
+            const textBlockIdx = eraseIndex.map(({ path }) => path[0]);
+
+            function renderErase() {
+                const clone = eraseTemplate.cloneNode(true);
+                eraseIndex.forEach(({ path: p, chars: c }) => {
+                    nodeAtPath(clone, p).textContent = c.slice(0, revealMap.get(p.join(','))).join('');
+                });
+                [...clone.childNodes].forEach((child, i) => {
+                    if (i > activeBlock) child.remove();
+                });
+                textNode.innerHTML = clone.innerHTML;
+                placeCursor();
+            }
+
+            for (let ni = eraseIndex.length - 1; ni >= 0; ni--) {
+                const { path, chars } = eraseIndex[ni];
+                const pathKey = path.join(',');
+                for (let len = chars.length - 1; len >= 0; len--) {
+                    revealMap.set(pathKey, len);
+
+                    // If this block is now fully empty, step activeBlock back
+                    const bi = textBlockIdx[ni];
+                    const blockEmpty = eraseIndex
+                        .filter((_, j) => textBlockIdx[j] === bi)
+                        .every(({ path: p }) => revealMap.get(p.join(',')) === 0);
+                    if (blockEmpty && bi === activeBlock && activeBlock > 0) {
+                        activeBlock = bi - 1;
+                    }
+
+                    renderErase();
+                    await wait(backspaceDelay);
+                }
+            }
+
+            // Guarantee the container is fully empty between phrases
+            textNode.innerHTML = '';
+            placeCursor();
+        }
+
+        // ── Main loop ──────────────────────────────────────────────
+        let phraseIndex = 0;
+        while (true) {
+            await typePhrase(phrases[phraseIndex]);
+
+            if (!hasCompleted) {
+                sdk.markAsComplete();
+                hasCompleted = true;
+            }
+
+            await wait(pauseAfterType);
+
+            const isLast = phraseIndex === phrases.length - 1;
+            if (isLast && !config.loop) break;
+
+            await erasePhrase();
+            await wait(pauseAfterErase);
+
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+        }
+    });
+    </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

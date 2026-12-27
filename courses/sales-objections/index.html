@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course Preview: Effective Techniques for Handling Sales Objections</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:#05060b;color:#f8f7f5;font:16px/1.3 Geist,system-ui,sans-serif}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(12px,2vw,24px)}
+header b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:#cf4907;color:#fff;font-weight:600;text-decoration:none}
+header a:hover{background:#d94e09}
+header svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #fdba74;outline-offset:2px}
+iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
+@media(max-width:560px){header b{font-size:15px}header a{padding:0 14px}}
+</style>
+<script>
+/* A small stand-in for an LMS (SCORM 1.2), so the course opens on a normal web page.
+   Progress stays in this browser tab only. */
+(() => {
+  const KEY = "preview-sales-objections", first = { "cmi.core.lesson_status": "not attempted", "cmi.core.student_name": "Guest", "cmi.core.student_id": "guest", "cmi.core.lesson_mode": "normal", "cmi.core.credit": "credit", "cmi.core.entry": "ab-initio" };
+  let data = first;
+  try { data = { ...first, ...JSON.parse(sessionStorage.getItem(KEY) || "{}") }; } catch {}
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch {} return "true"; };
+  window.API = {
+    LMSInitialize: () => "true", LMSFinish: save, LMSCommit: save,
+    LMSGetValue: k => String(data[k] ?? ""),
+    LMSSetValue: (k, v) => { data[k] = String(v); if (k === "cmi.suspend_data") data["cmi.core.entry"] = "resume"; return save(); },
+    LMSGetLastError: () => "0", LMSGetErrorString: () => "", LMSGetDiagnostic: () => ""
+  };
+})();
+</script>
+</head>
+<body>
+<header><b>Course Preview</b><a href="../../#portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to Portfolio</a></header>
+<iframe src="scormdriver/indexAPI.html" title="Effective Techniques for Handling Sales Objections" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</body>
+</html>

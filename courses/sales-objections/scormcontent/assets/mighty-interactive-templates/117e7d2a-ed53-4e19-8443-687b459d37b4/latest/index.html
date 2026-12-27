@@ -1,0 +1,2270 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Horizontal Accordion</title>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head><body>
+<style>
+  :root {
+    --page-bg: #0f172a;
+    --accordion-bg: #1e293b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accordion-height: 500px;
+    --stat-value: #2563eb;
+  }
+
+  body {
+    font-family: var(--titre-principal-font-family, inherit);
+    background: var(--page-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-family: var(--titre-principal-font-family, inherit);
+    font-size: var(--titre-principal-font-size, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+    color: var(--titre-principal-text-color, #ffffff);
+  }
+
+  header p {
+    font-family: var(--sous-titre-font-family, inherit);
+    font-size: var(--sous-titre-font-size, 1rem);
+    color: var(--sous-titre-text-color, #94a3b8);
+  }
+
+  .accordion-wrapper {
+    width: 100%;
+    max-width: 1200px;
+  }
+
+  .accordion {
+    display: flex;
+    height: var(--accordion-height);
+    border-radius: 16px;
+    overflow: hidden;
+    gap: 4px;
+    background: var(--accordion-bg);
+    padding: 4px;
+  }
+
+  .accordion[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  .accordion[data-orientation="vertical"] .title-vertical span {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .accordion[data-orientation="vertical"] .title-vertical {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .accordion[data-orientation="vertical"] .title-vertical .panel-number {
+    position: static;
+    transform: none;
+  }
+
+  .panel {
+    position: relative;
+    flex: 0.4;
+    transition: flex 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .panel:hover,
+  .panel.active,
+  .panel.locked {
+    flex: 4;
+  }
+
+  .panel-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s ease, opacity 0.4s ease;
+    opacity: 0;
+  }
+
+  .panel:hover .panel-bg,
+  .panel.active .panel-bg,
+  .panel.locked .panel-bg {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  .panel-color {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .panel:hover .panel-color,
+  .panel.active .panel-color,
+  .panel.locked .panel-color {
+    opacity: 0;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0,0,0,0.85) 0%,
+      rgba(0,0,0,0.45) 50%,
+      rgba(0,0,0,0.2) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .panel:hover .overlay,
+  .panel.active .overlay,
+  .panel.locked .overlay {
+    opacity: 1;
+  }
+
+  .title-vertical {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+  }
+
+  .title-vertical span {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    font-family: var(--titre-volet-replie-font-family, inherit);
+    color: var(--titre-volet-replie-text-color, #ffffff);
+    font-size: var(--titre-volet-replie-font-size, 1.05rem);
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .panel-number {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--numero-module-font-family, inherit);
+    color: var(--numero-module-text-color, #ffffff);
+    font-size: var(--numero-module-font-size, 0.75rem);
+    font-weight: 600;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .panel-number.pill {
+    width: auto;
+    min-width: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+  }
+
+  .panel:hover .title-vertical,
+  .panel.active .title-vertical,
+  .panel.locked .title-vertical {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panel:hover .panel-number,
+  .panel.active .panel-number,
+  .panel.locked .panel-number {
+    opacity: 0;
+  }
+
+  .panel-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 2rem;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease 0.15s, transform 0.35s ease 0.15s;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .panel:hover .panel-content,
+  .panel.active .panel-content,
+  .panel.locked .panel-content {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .panel-content .tag {
+    font-family: var(--etiquette-module-font-family, inherit);
+    font-size: var(--etiquette-module-font-size, 0.7rem);
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--etiquette-module-text-color, rgba(255,255,255,0.65));
+    margin-bottom: 0.5rem;
+  }
+
+  .panel-content h2 {
+    font-family: var(--titre-developpe-font-family, inherit);
+    font-size: var(--titre-developpe-font-size, 1.5rem);
+    font-weight: 400;
+    color: var(--titre-developpe-text-color, #ffffff);
+    margin-bottom: 0.6rem;
+    line-height: 1.2;
+  }
+
+  .panel-content .resume {
+    font-family: var(--resume-module-font-family, inherit);
+    font-size: var(--resume-module-font-size, 0.875rem);
+    color: var(--resume-module-text-color, rgba(255,255,255,0.8));
+    line-height: 1.6;
+    max-width: 340px;
+    margin-bottom: 1.25rem;
+  }
+
+  .panel-content .resume p { margin: 0 0 0.5em; }
+  .panel-content .resume p:last-child { margin-bottom: 0; }
+
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    font-family: var(--bouton-en-savoir-plus-font-family, inherit);
+    color: var(--bouton-en-savoir-plus-text-color, #ffffff);
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    font-size: var(--bouton-en-savoir-plus-font-size, 0.875rem);
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+    font-family: inherit;
+  }
+
+  .btn-action:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: white;
+    border-radius: 16px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  }
+
+  .modal-backdrop.open .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-hero {
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 16px 16px 0 0;
+    position: relative;
+  }
+
+  .modal-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem;
+  }
+
+  .modal-hero-overlay h2 {
+    font-family: var(--modale-titre-font-family, inherit);
+    color: var(--modale-titre-text-color, #ffffff);
+    font-size: var(--modale-titre-font-size, 1.5rem);
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .modal-body { padding: 1.75rem; }
+
+  .modal-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-badge {
+    font-family: var(--modale-badge-font-family, inherit);
+    font-size: var(--modale-badge-font-size, 0.72rem);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--badge-1-color, var(--modale-badge-text-color, #1d4ed8));
+    background: color-mix(in srgb, var(--badge-1-color, var(--modale-badge-text-color, #1d4ed8)) 14%, #fff);
+  }
+
+  .modal-badge.secondary {
+    color: var(--badge-2-color, #15803d);
+    background: color-mix(in srgb, var(--badge-2-color, #15803d) 14%, #fff);
+  }
+
+  .modal-badge.tertiary {
+    color: var(--badge-3-color, #7c3aed);
+    background: color-mix(in srgb, var(--badge-3-color, #7c3aed) 14%, #fff);
+  }
+
+  .modal-section { margin-bottom: 1.5rem; }
+
+  .modal-section h3 {
+    font-family: var(--modale-titre-section-font-family, inherit);
+    font-size: var(--modale-titre-section-font-size, 1rem);
+    font-weight: 400;
+    color: var(--modale-titre-section-text-color, #0f172a);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-section h3 .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .modal-section .modal-desc {
+    font-family: var(--modale-description-font-family, inherit);
+    font-size: var(--modale-description-font-size, 0.9rem);
+    color: var(--modale-description-text-color, #475569);
+    line-height: 1.7;
+  }
+
+  .modal-section .modal-desc p { margin: 0 0 0.5em; }
+
+  .modal-objectives {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 0.5rem;
+    padding: 0;
+  }
+
+  .modal-objectives li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-family: var(--modale-objectif-font-family, inherit);
+    font-size: var(--modale-objectif-font-size, 0.875rem);
+    color: var(--modale-objectif-text-color, #334155);
+    line-height: 1.5;
+  }
+
+  .modal-objectives li::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 1px;
+    background: #dbeafe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8l3.5 3.5L13 5' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;
+  }
+
+  .modal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 0.75rem;
+  }
+
+  .stat-card {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 0.875rem;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+  }
+
+  .stat-card .stat-value {
+    font-family: var(--modale-stat-valeur-font-family, inherit);
+    font-size: var(--modale-stat-valeur-font-size, 1.4rem);
+    font-weight: 400;
+    color: var(--modale-stat-valeur-text-color, var(--stat-value));
+    line-height: 1;
+  }
+
+  .stat-card .stat-label {
+    font-family: var(--modale-stat-libelle-font-family, inherit);
+    font-size: var(--modale-stat-libelle-font-size, 0.72rem);
+    color: var(--modale-stat-libelle-text-color, #94a3b8);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.75rem 1.5rem;
+    border-top: 1px solid #f1f5f9;
+    gap: 1rem;
+  }
+
+  .modal-close-btn {
+    background: none;
+    border: 1.5px solid #e2e8f0;
+    font-family: var(--modale-bouton-fermer-font-family, inherit);
+    color: var(--modale-bouton-fermer-text-color, #64748b);
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-size: var(--modale-bouton-fermer-font-size, 0.875rem);
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .modal-close-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  .modal-start-btn {
+    background: var(--accent);
+    font-family: var(--modale-bouton-action-font-family, inherit);
+    color: var(--modale-bouton-action-text-color, #ffffff);
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    font-size: var(--modale-bouton-action-font-size, 0.875rem);
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    font-family: inherit;
+  }
+
+  .modal-start-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .modal-start-btn[hidden] {
+    display: none !important;
+  }
+
+  .modal-footer.cta-hidden {
+    justify-content: flex-end;
+  }
+
+  .panel-lock {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 11;
+    pointer-events: none;
+  }
+
+  .panel-lock .material-icons {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .panel.locked .panel-lock {
+    display: flex;
+  }
+
+  .close-x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.4);
+    border: none;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    z-index: 10;
+    font-family: inherit;
+  }
+
+  .close-x:hover { background: rgba(0,0,0,0.6); }
+
+  .empty-state {
+    font-family: var(--sous-titre-font-family, inherit);
+    color: var(--sous-titre-text-color, #94a3b8);
+    text-align: center;
+    padding: 2rem;
+    font-size: var(--sous-titre-font-size, 0.95rem);
+  }
+
+  .panel-audio {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: #ffffff;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease 0.1s;
+  }
+
+  .panel:hover .panel-audio,
+  .panel.active .panel-audio,
+  .panel.locked .panel-audio {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .panel-audio {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panel-audio audio {
+    display: none;
+  }
+
+  .audio-transcript-btn {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.08);
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .audio-transcript-btn:hover {
+    background: rgba(15, 23, 42, 0.16);
+  }
+
+  .audio-transcript-btn[aria-expanded="true"] {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .audio-transcript-btn .material-icons {
+    font-size: 20px;
+  }
+
+  .panel-transcript {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 0;
+    overflow: hidden;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.2);
+    transition: max-height 0.3s ease;
+  }
+
+  .panel-transcript.open {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .panel-transcript-inner {
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-family: var(--resume-module-font-family, inherit);
+  }
+
+  .panel-transcript-inner p { margin: 0 0 0.6em; }
+  .panel-transcript-inner :last-child { margin-bottom: 0; }
+
+  .panel-lock {
+    z-index: 13;
+  }
+
+  .audio-btn {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .audio-btn:hover {
+    background: var(--accent-hover);
+    transform: scale(1.05);
+  }
+
+  .audio-btn .material-icons {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .audio-btn:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  .audio-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .audio-status {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--accent);
+    font-family: var(--resume-module-font-family, inherit);
+  }
+
+  .audio-progress {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .audio-progress-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .audio-progress:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+  }
+
+  .audio-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+
+  @media (max-width: 640px) {
+    .accordion {
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+    }
+    .panel {
+      flex: none !important;
+      height: 64px;
+      transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .panel.active, .panel.locked { height: auto; }
+    .title-vertical span {
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
+    .panel-number { display: none; }
+    .panel-content { padding: 1.25rem; }
+    .panel.active .panel-content,
+    .panel.locked .panel-content {
+      position: relative;
+      justify-content: flex-start;
+    }
+    .panel.active .overlay,
+    .panel.locked .overlay {
+      background: rgba(0, 0, 0, 0.72);
+    }
+    .panel.active .panel-audio,
+    .panel.locked .panel-audio {
+      position: relative;
+      box-shadow: none;
+    }
+    .modal-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 400px) {
+    .modal-stats { grid-template-columns: 1fr 1fr; }
+    .modal-footer { flex-direction: column; }
+    .modal-footer button { width: 100%; }
+  }
+
+  .panel:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover {
+    flex: 0.4;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .panel-bg {
+    opacity: 0;
+    transform: none;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .panel-color {
+    opacity: 1;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .overlay {
+    opacity: 0;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .title-vertical {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .panel-number {
+    opacity: 1;
+  }
+
+  .accordion.has-locked-panel .panel:not(.locked):hover .panel-content {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+
+  .btn-action:focus-visible,
+  .modal-start-btn:focus-visible,
+  .modal-close-btn:focus-visible,
+  .close-x:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Structural normalization only: short rich-text fields render as single-line
+     labels, so a paragraph the author's formatting wraps text in should not
+     break the line or add margin. Typography (size, color, weight, etc.) is
+     left alone so authored rich-text formatting renders as written, inheriting
+     the host course's defaults where the author hasn't overridden them. */
+  #page-title p, #page-subtitle p, .title-vertical span p, .panel-number p,
+  .panel-content .tag p, .panel-content h2 p, .btn-action p, #modal-title p,
+  .modal-badge p, .stat-card .stat-value p, .stat-card .stat-label p,
+  .modal-close-btn p, .modal-start-btn p, .modal-objectives li p,
+  #label-section-desc p, #label-section-objectifs p, #label-section-indicateurs p,
+  .audio-status p {
+    margin: 0;
+    display: inline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel-bg,
+    .panel-color,
+    .overlay,
+    .title-vertical,
+    .panel-number,
+    .panel-content,
+    .modal-backdrop,
+    .modal,
+    .btn-action,
+    .modal-start-btn,
+    .modal-close-btn,
+    .close-x {
+      transition-duration: 0.01ms !important;
+    }
+    .panel:hover .panel-bg,
+    .panel.active .panel-bg,
+    .panel.locked .panel-bg {
+      transform: none !important;
+    }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"><script id="mighty-interactive-sdk" src="https://sdk.designwithmighty.com/v1/mighty-interactive-sdk.min.js"></script>
+
+
+<header>
+  <h1 id="page-title" data-form-key="titrePage"></h1>
+  <p id="page-subtitle" data-form-key="sousTitre"></p>
+</header>
+
+<div class="accordion-wrapper">
+  <div class="accordion" id="accordion" role="list"></div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden="">
+  <div class="modal" id="modal">
+    <div class="modal-hero" id="modal-hero">
+      <button type="button" class="close-x" id="modal-close-x" aria-label="Close">✕</button>
+      <div class="modal-hero-overlay">
+        <h2 id="modal-title"></h2>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-section" id="modal-section-desc">
+        <h3><span class="dot"></span><span id="label-section-desc"></span></h3>
+        <div class="modal-desc" id="modal-desc"></div>
+      </div>
+      <div class="modal-section" id="modal-section-objectifs">
+        <h3><span class="dot"></span><span id="label-section-objectifs"></span></h3>
+        <ul class="modal-objectives" id="modal-objectives"></ul>
+      </div>
+      <div class="modal-section" id="modal-section-indicateurs">
+        <h3><span class="dot"></span><span id="label-section-indicateurs"></span></h3>
+        <div class="modal-stats" id="modal-stats"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="modal-close-btn" id="modal-close-btn"></button>
+      <button type="button" class="modal-start-btn" id="modal-cta"></button>
+      <span id="modal-cta-hint" class="sr-only"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+const sdk = window.mightyInteractiveSdk;
+
+const DEFAULT_MODULES = [
+  {
+    titreCourt: '<strong>Instructional Design</strong>',
+    etiquette: '<strong>Tab 01 · Fundamentals</strong>',
+    titreEtendu: '<strong>Instructional Design</strong>',
+    resume: '<p>Master the ADDIE and SAM models to design effective, learner-centred training programs.</p>',
+    afficherBoutonDetails: true,
+    libelleBoutonDetails: 'Learn more',
+    couleurPanneau: '#1e3a5f',
+    couleurEtiquette: '#93c5fd',
+    imageFond: { url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80' },
+    imageModale: { url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&q=85' },
+    descriptionModale: '<p>Instructional design is the systematic process of creating effective educational content. This module explores the ADDIE and SAM models to give you the foundations for any successful eLearning project.</p>',
+    badge1: '<strong>Fundamentals</strong>',
+    badge2: '<strong>ADDIE / SAM</strong>',
+    badge3: '<strong>Duration: 3h</strong>',
+    libelleCta: '<strong>Start ADDIE &amp; SAM</strong>',
+    objectifs: [
+      { texte: 'Apply the ADDIE model to a real training project' },
+      { texte: 'Differentiate between SAM and ADDIE approaches based on context' },
+      { texte: 'Write a structured instructional design brief' },
+      { texte: 'Identify stakeholders and their roles in the project' },
+      { texte: 'Create an objectives/assessments alignment matrix' }
+    ],
+    indicateurs: [
+      { valeur: '5', libelle: 'Lessons' },
+      { valeur: '12', libelle: 'Activities' },
+      { valeur: '3h', libelle: 'Duration' }
+    ]
+  },
+  {
+    titreCourt: '<strong>Needs Analysis</strong>',
+    etiquette: '<strong>Tab 02 → Methods</strong>',
+    titreEtendu: '<strong>Needs Analysis</strong>',
+    resume: '<p>Identify skill gaps and define measurable learning objectives using Bloom\'s Taxonomy.</p>',
+    afficherBoutonDetails: true,
+    libelleBoutonDetails: 'Learn more',
+    couleurPanneau: '#1a3a2e',
+    couleurEtiquette: '#6ee7b7',
+    imageFond: { url: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=900&q=80' },
+    imageModale: { url: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200&q=85' },
+    descriptionModale: '<p>A solid needs analysis is the foundation of any effective training program. This module covers TNA, Bloom\'s Taxonomy, and the distinction between performance gaps and training needs.</p>',
+    badge1: '<strong>Methods</strong>',
+    badge2: '<strong>Bloom &amp; TNA</strong>',
+    badge3: '<strong>Duration: 2h30</strong>',
+    libelleCta: '<strong>Analyse needs</strong>',
+    objectifs: [
+      { texte: 'Conduct interviews and surveys for needs analysis' },
+      { texte: 'Classify objectives across the 6 levels of revised Bloom\'s Taxonomy' },
+      { texte: 'Write SMART objectives for each target competency' }
+    ],
+    indicateurs: [
+      { valeur: '4', libelle: 'Lessons' },
+      { valeur: '8', libelle: 'Activities' },
+      { valeur: '2h30', libelle: 'Duration' }
+    ]
+  },
+  {
+    titreCourt: '<strong>Storyboarding</strong>',
+    etiquette: '<strong>Tab 03 → Creation</strong>',
+    titreEtendu: '<strong>eLearning Storyboarding</strong>',
+    resume: '<p>Build engaging storyboards with contextual scenarios and formative assessments.</p>',
+    afficherBoutonDetails: true,
+    libelleBoutonDetails: 'Learn more',
+    couleurPanneau: '#3d1f4e',
+    couleurEtiquette: '#c4b5fd',
+    imageFond: { url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=80' },
+    imageModale: { url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=85' },
+    descriptionModale: '<p>The instructional script brings your content to life: scripts, storyboards, contextual scenarios and formative assessments.</p>',
+    badge1: '<strong>Creation</strong>',
+    badge2: '<strong>Storyboard</strong>',
+    badge3: '<strong>Duration: 4h</strong>',
+    libelleCta: '<strong>Create my storyboard</strong>',
+    objectifs: [{ texte: 'Structure a slide-by-slide storyboard with technical annotations' }],
+    indicateurs: [
+      { valeur: '6', libelle: 'Lessons' },
+      { valeur: '15', libelle: 'Activities' },
+      { valeur: '4h', libelle: 'Duration' }
+    ]
+  },
+  {
+    titreCourt: '<strong>Rise Development</strong>',
+    etiquette: '<strong>Tab 04 → Tools</strong>',
+    titreEtendu: '<strong>Rise 360 Development</strong>',
+    resume: '<p>Harness the full power of Articulate Rise 360 to produce professional adaptive modules.</p>',
+    afficherBoutonDetails: true,
+    libelleBoutonDetails: 'Learn more',
+    couleurPanneau: '#3d2a10',
+    couleurEtiquette: '#fcd34d',
+    imageFond: { url: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80' },
+    imageModale: { url: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200&q=85' },
+    descriptionModale: '<p>Articulate Rise 360 for creating responsive, multimedia eLearning modules with SCORM/xAPI publishing.</p>',
+    badge1: '<strong>Tools</strong>',
+    badge2: '<strong>Rise 360</strong>',
+    badge3: '<strong>Duration: 5h</strong>',
+    libelleCta: '<strong>Master Rise 360</strong>',
+    objectifs: [{ texte: 'Configure and structure a Rise 360 course from start to finish' }],
+    indicateurs: [
+      { valeur: '8', libelle: 'Lessons' },
+      { valeur: '20', libelle: 'Activities' },
+      { valeur: '5h', libelle: 'Duration' }
+    ]
+  },
+  {
+    titreCourt: '<strong>Evaluation</strong>',
+    etiquette: '<strong>Tab 05 → Measurement</strong>',
+    titreEtendu: '<strong>Evaluation &amp; Impact</strong>',
+    resume: '<p>Measure the effectiveness of your training using Kirkpatrick models and LMS indicators.</p>',
+    afficherBoutonDetails: true,
+    libelleBoutonDetails: 'Learn more',
+    couleurPanneau: '#1f3a3d',
+    couleurEtiquette: '#67e8f9',
+    imageFond: { url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=900&q=80' },
+    imageModale: { url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=1200&q=85' },
+    descriptionModale: '<p>The Kirkpatrick model, LMS data, and training ROI calculation.</p>',
+    badge1: '<strong>Measurement</strong>',
+    badge2: '<strong>Kirkpatrick</strong>',
+    badge3: '<strong>Duration: 2h</strong>',
+    libelleCta: '<strong>Measure my impact</strong>',
+    objectifs: [{ texte: 'Apply all 4 Kirkpatrick levels to a complete evaluation' }],
+    indicateurs: [
+      { valeur: '4', libelle: 'Lessons' },
+      { valeur: '9', libelle: 'Activities' },
+      { valeur: '2h', libelle: 'Duration' }
+    ]
+  },
+  {
+    titreCourt: '<strong>Continuous Improvement</strong>',
+    etiquette: '<strong>Tab 06 → Optimization</strong>',
+    titreEtendu: '<strong>Continuous Improvement</strong>',
+    resume: '<p>Iterate on your content using learner feedback, analytics data, and regular reviews.</p>',
+    afficherBoutonDetails: true,
+    libelleBoutonDetails: 'Learn more',
+    couleurPanneau: '#3d1f29',
+    couleurEtiquette: '#fda4af',
+    imageFond: { url: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&q=80' },
+    imageModale: { url: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&q=85' },
+    descriptionModale: '<p>Continuous improvement cycle: learner feedback, analytics, business changes, and AI.</p>',
+    badge1: '<strong>Optimization</strong>',
+    badge2: '<strong>Iteration</strong>',
+    badge3: '<strong>Duration: 2h</strong>',
+    libelleCta: '<strong>Improve my training</strong>',
+    objectifs: [{ texte: 'Set up a periodic content review process' }],
+    indicateurs: [
+      { valeur: '4', libelle: 'Lessons' },
+      { valeur: '10', libelle: 'Activities' },
+      { valeur: '2h', libelle: 'Duration' }
+    ]
+  }
+];
+
+function assetUrl(asset) {
+  if (!asset) return '';
+  if (typeof asset === 'string') return asset.trim();
+  return (asset.url || '').trim();
+}
+
+function asBool(value, fallback) {
+  if (typeof value === 'boolean') return value;
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return fallback;
+}
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function stripHtml(html) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = String(html || '');
+  return (tmp.textContent || tmp.innerText || '').trim();
+}
+
+function letterFromIndex(index) {
+  let n = index;
+  let s = '';
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return s;
+}
+
+function formatTabNumber(index, format) {
+  switch (format) {
+    case 'simple':
+      return String(index + 1);
+    case 'upper':
+      return letterFromIndex(index);
+    case 'lower':
+      return letterFromIndex(index).toLowerCase();
+    case 'padded':
+    default:
+      return String(index + 1).padStart(2, '0');
+  }
+}
+
+const MODALE_DISPLAY_KEYS = [
+  'afficherModaleDescription',
+  'afficherModaleBadges',
+  'afficherModaleObjectifs',
+  'afficherModaleIndicateurs'
+];
+
+// Les DEFAULT_MODULES ont déjà les valeurs correctes définies inline.
+
+// Seed minimal : ne complète que les champs vraiment absents (undefined/null),
+// sans jamais écraser une valeur false intentionnellement posée par l'auteur.
+function seedModuleModaleDisplay(m) {
+  const patch = {};
+  for (const key of MODALE_DISPLAY_KEYS) {
+    if (m[key] === undefined || m[key] === null) patch[key] = true;
+  }
+  return patch;
+}
+
+function seedModuleBoutonDetails(m) {
+  const patch = {};
+  if (m.afficherBoutonDetails === undefined || m.afficherBoutonDetails === null)
+    patch.afficherBoutonDetails = true;
+    if (!m.libelleBoutonDetails)
+    patch.libelleBoutonDetails = '<strong>Learn more</strong>';
+  if (m.typeActionBoutonDetails === undefined || m.typeActionBoutonDetails === null)
+    patch.typeActionBoutonDetails = 'modal';
+  return patch;
+}
+
+function seedModuleActionButton(m) {
+  const patch = {};
+  if (m.activerBoutonAction === undefined || m.activerBoutonAction === null)
+    patch.activerBoutonAction = true;
+  return patch;
+}
+
+function moduleBoutonDetailsUnseeded(m) {
+  return (
+    m.afficherBoutonDetails === undefined ||
+    m.afficherBoutonDetails === null ||
+    !m.libelleBoutonDetails ||
+    m.typeActionBoutonDetails === undefined ||
+    m.typeActionBoutonDetails === null
+  );
+}
+
+function moduleActionButtonUnseeded(m) {
+  return m.activerBoutonAction === undefined || m.activerBoutonAction === null;
+}
+
+function moduleModaleDisplayUnseeded(m) {
+  return MODALE_DISPLAY_KEYS.some((key) => m[key] === undefined || m[key] === null);
+}
+
+function seedModuleDetailFields(modules) {
+  return (modules || []).map((m) => {
+    const patch = {
+      ...seedModuleModaleDisplay(m),
+      ...seedModuleBoutonDetails(m),
+      ...seedModuleActionButton(m)
+    };
+    if (Object.keys(patch).length === 0) return m;
+    return { ...m, ...patch };
+  });
+}
+
+function modulesNeedDetailSeed(modules) {
+  return (modules || []).some(
+    (m) =>
+      moduleBoutonDetailsUnseeded(m) ||
+      moduleActionButtonUnseeded(m) ||
+      moduleModaleDisplayUnseeded(m)
+  );
+}
+
+function resolveParcoursModulesSource(cfg) {
+  if (Array.isArray(cfg.parcoursOnglets) && cfg.parcoursOnglets.length) return cfg.parcoursOnglets;
+  if (Array.isArray(cfg.parcoursModules) && cfg.parcoursModules.length) return cfg.parcoursModules;
+  if (Array.isArray(cfg.modules) && cfg.modules.length) return cfg.modules;
+  return null;
+}
+
+function normalizeModules(modules, legacyCfg) {
+  if (!Array.isArray(modules) || !modules.length) {
+    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+  }
+  const seeded = seedModuleDetailFields(modules, legacyCfg);
+  return seeded.map((m) => ({
+    titreCourt: m.titreCourt || 'Onglet',
+    etiquette: m.etiquette || '',
+    titreEtendu: m.titreEtendu || m.titreCourt || 'Onglet',
+    resume: m.resume || '',
+    afficherBoutonDetails: asBool(m.afficherBoutonDetails, true),
+    libelleBoutonDetails: m.libelleBoutonDetails || '<strong>Learn more</strong>',
+    typeActionBoutonDetails:
+      typeof m.typeActionBoutonDetails === 'string' ? m.typeActionBoutonDetails.trim() : 'modal',
+    urlBoutonDetails: typeof m.urlBoutonDetails === 'string' ? m.urlBoutonDetails.trim() : '',
+    idLeconBoutonDetails:
+      typeof m.idLeconBoutonDetails === 'string' ? m.idLeconBoutonDetails.trim() : '',
+    idBlocBoutonDetails: typeof m.idBlocBoutonDetails === 'string' ? m.idBlocBoutonDetails.trim() : '',
+    couleurPanneau: m.couleurPanneau || '#1e3a5f',
+    couleurEtiquette: m.couleurEtiquette || '#93c5fd',
+    imageFond: m.imageFond,
+    imageModale: m.imageModale,
+    audioOnglet: m.audioOnglet,
+    autoLectureAudio: asBool(m.autoLectureAudio, false),
+    transcriptionAudio: typeof m.transcriptionAudio === 'string' ? m.transcriptionAudio : '',
+    descriptionModale: m.descriptionModale || '',
+    badge1: m.badge1 || '',
+    badge2: m.badge2 || '',
+    badge3: m.badge3 || '',
+    libelleCta: m.libelleCta || '<strong>Start</strong>',
+    activerBoutonAction: m.activerBoutonAction,
+    typeAction: typeof m.typeAction === 'string' ? m.typeAction.trim() : 'url',
+    urlBoutonAction: typeof m.urlBoutonAction === 'string' ? m.urlBoutonAction.trim() : '',
+    idLecon: typeof m.idLecon === 'string' ? m.idLecon.trim() : '',
+    idBloc: typeof m.idBloc === 'string' ? m.idBloc.trim() : '',
+    objectifs: Array.isArray(m.objectifs) ? m.objectifs : [],
+    indicateurs: Array.isArray(m.indicateurs) ? m.indicateurs : [],
+    afficherModaleDescription: asBool(m.afficherModaleDescription, true),
+    afficherModaleBadges: asBool(m.afficherModaleBadges, true),
+    afficherModaleObjectifs: asBool(m.afficherModaleObjectifs, true),
+    afficherModaleIndicateurs: asBool(m.afficherModaleIndicateurs, true)
+  }));
+}
+
+let panelData = [];
+let interactiveCfg = null;
+let currentModalIndex = null;
+let lockedPanelIndex = null;
+let audioPlayers = [];
+let pendingAutoplayPanel = null;
+let completed = false;
+const visitedPanels = new Set();
+const visitedModals = new Set();
+let totalModalsAvailable = 0;
+
+function clampPopupDimension(value, fallback, min, max) {
+  const n = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function openActionUrl(url, width, height) {
+  const target = String(url || '').trim();
+  if (!target) return;
+  const w = clampPopupDimension(width, 900, 400, 1920);
+  const h = clampPopupDimension(height, 500, 300, 1200);
+  const left = Math.max(0, Math.round((window.screen.width - w) / 2));
+  const top = Math.max(0, Math.round((window.screen.height - h) / 2));
+  const features = `width=${w},height=${h},left=${left},top=${top},noopener,noreferrer`;
+  const win = window.open(target, '_blank', features);
+  if (win) win.focus();
+}
+
+function executeAction(d, cfg) {
+  const type = (d.typeAction || 'url').trim();
+
+  if (type === 'lesson') {
+    const lessonId = String(d.idLecon || '').trim();
+    if (!lessonId) return;
+    sdk.runOnHost({
+      code: `
+        (function() {
+          var id = '${lessonId.replace(/'/g, "\\'")}';
+          // Try Mighty/Rise navigation API
+          if (typeof navigateToLesson === 'function') { navigateToLesson(id); return; }
+          // Fallback: find a lesson link in the host DOM and click it
+          var sel = '[data-lesson-id="' + id + '"] a, a[href*="' + id + '"]';
+          var el = document.querySelector(sel);
+          if (el) { el.click(); return; }
+          // Last resort: hash-based navigation
+          window.location.hash = id;
+        })()
+      `
+    });
+    return;
+  }
+
+  if (type === 'block') {
+    const blockId = String(d.idBloc || '').trim();
+    if (!blockId) return;
+    sdk.runOnHost({
+      code: `
+        (function() {
+          var id = '${blockId.replace(/'/g, "\\'")}';
+          // Try Mighty/Rise navigation API
+          if (typeof navigateToBlock === 'function') { navigateToBlock(id); return; }
+          // Fallback: scroll to element with matching id or data attribute
+          var el = document.getElementById(id) || document.querySelector('[data-block-id="' + id + '"]');
+          if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+          // Last resort: hash
+          window.location.hash = id;
+        })()
+      `
+    });
+    return;
+  }
+
+  // Default: url
+  openActionUrl(d.actionUrl, cfg.popupActionLargeur, cfg.popupActionHauteur);
+}
+
+function detailActionHasTarget(d) {
+  const type = (d.detailActionType || 'modal').trim();
+  if (type === 'modal') return true;
+  if (type === 'lesson') return !!(d.detailIdLecon || '').trim();
+  if (type === 'block') return !!(d.detailIdBloc || '').trim();
+  return !!(d.detailActionUrl || '').trim();
+}
+
+function executeDetailButtonAction(index, cfg) {
+  const d = panelData[index];
+  if (!d) return;
+
+  const type = (d.detailActionType || 'modal').trim();
+  if (type === 'modal') {
+    openModal(index);
+    return;
+  }
+
+  executeAction(
+    {
+      typeAction: type,
+      actionUrl: d.detailActionUrl,
+      idLecon: d.detailIdLecon,
+      idBloc: d.detailIdBloc
+    },
+    cfg
+  );
+}
+
+const TYPO_CSS_KEYS = [
+  'titrePrincipal', 'sousTitre', 'titreVoletReplie', 'numeroModule', 'etiquetteModule',
+  'titreDeveloppe', 'resumeModule', 'boutonEnSavoirPlus', 'modaleTitre', 'modaleBadge',
+  'modaleTitreSection', 'modaleDescription', 'modaleObjectif', 'modaleStatValeur',
+  'modaleStatLibelle', 'modaleBoutonFermer', 'modaleBoutonAction'
+];
+
+const TYPO_SIZE_DEFAULTS = {
+  titrePrincipal: '32px', sousTitre: '16px', titreVoletReplie: '17px', numeroModule: '18px',
+  etiquetteModule: '11px', titreDeveloppe: '24px', resumeModule: '14px', boutonEnSavoirPlus: '14px',
+  modaleTitre: '24px', modaleBadge: '11px', modaleTitreSection: '16px', modaleDescription: '14px',
+  modaleObjectif: '14px', modaleStatValeur: '22px', modaleStatLibelle: '11px',
+  modaleBoutonFermer: '14px', modaleBoutonAction: '14px'
+};
+
+function toCssTypoKey(camelKey) {
+  return camelKey.replace(/([A-Z])/g, '-$1').toLowerCase();
+}
+
+function sanitizeFontSize(value, fallbackPx) {
+  if (typeof value === 'number' && Number.isFinite(value)) return `${value}px`;
+  const parsed = String(value || '').trim();
+  if (/^\d+(\.\d+)?$/.test(parsed)) return `${parsed}px`;
+  if (/^\d+(\.\d+)?(px|rem|em|%)$/i.test(parsed)) return parsed;
+  return fallbackPx;
+}
+
+function setTextColorVar(root, name, value) {
+  if (typeof value === 'string' && value.trim()) {
+    root.style.setProperty(name, value.trim());
+  }
+}
+
+function applyTextTheme(cfg) {
+  const root = document.documentElement;
+  TYPO_CSS_KEYS.forEach((key) => {
+    const css = toCssTypoKey(key);
+    root.style.setProperty(`--${css}-font-family`, 'inherit');
+    root.style.setProperty(`--${css}-font-size`, sanitizeFontSize(cfg[`${key}FontSize`], TYPO_SIZE_DEFAULTS[key]));
+    setTextColorVar(root, `--${css}-text-color`, cfg[`${key}TextColor`]);
+  });
+}
+
+function resolveBackgroundColor(value, fallback) {
+  if (value === null || value === '') return 'transparent';
+  if (value === undefined) return fallback;
+  const s = String(value).trim();
+  if (!s) return 'transparent';
+  if (s.toLowerCase() === 'transparent') return 'transparent';
+  return s;
+}
+
+function applyTheme(cfg) {
+  const root = document.documentElement;
+  root.style.setProperty(
+    '--page-bg',
+    resolveBackgroundColor(cfg.couleurFondPage, '#0f172a')
+  );
+  root.style.setProperty(
+    '--accordion-bg',
+    resolveBackgroundColor(cfg.couleurFondAccordeon, '#1e293b')
+  );
+  if (cfg.couleurAccent) {
+    root.style.setProperty('--accent', cfg.couleurAccent);
+    root.style.setProperty('--stat-value', cfg.couleurAccent);
+  }
+  if (cfg.couleurBadge1) root.style.setProperty('--badge-1-color', cfg.couleurBadge1);
+  if (cfg.couleurBadge2) root.style.setProperty('--badge-2-color', cfg.couleurBadge2);
+  if (cfg.couleurBadge3) root.style.setProperty('--badge-3-color', cfg.couleurBadge3);
+  const h = typeof cfg.hauteurAccordeon === 'number' ? cfg.hauteurAccordeon : 500;
+  root.style.setProperty('--accordion-height', `${Math.min(800, Math.max(320, h))}px`);
+}
+
+function buildPanelData(modules) {
+  return modules.map((m) => {
+    const badges = [];
+    if (m.badge1) badges.push({ label: m.badge1, type: '' });
+    if (m.badge2) badges.push({ label: m.badge2, type: 'secondary' });
+    if (m.badge3) badges.push({ label: m.badge3, type: 'tertiary' });
+    const objectives = (m.objectifs || [])
+      .map((o) => (typeof o === 'string' ? o : (o.texte || '')).trim())
+      .filter(Boolean);
+    const stats = (m.indicateurs || [])
+      .map((s) => ({
+        value: String(s.valeur ?? s.value ?? '').trim(),
+        label: String(s.libelle ?? s.label ?? '').trim()
+      }))
+      .filter((s) => s.value || s.label);
+    return {
+      title: m.titreEtendu || m.titreCourt,
+      shortTitle: m.titreCourt,
+      tag: m.etiquette,
+      summary: m.resume,
+      panelColor: m.couleurPanneau,
+      tagColor: m.couleurEtiquette,
+      bgImage: assetUrl(m.imageFond),
+      image: assetUrl(m.imageModale) || assetUrl(m.imageFond),
+      audioUrl: assetUrl(m.audioOnglet),
+      audioAutoplay: asBool(m.autoLectureAudio, false),
+      transcript: m.transcriptionAudio || '',
+      badges,
+      desc: m.descriptionModale,
+      objectives,
+      stats,
+      cta: m.libelleCta || '<strong>Start</strong>',
+      showAction: asBool(m.activerBoutonAction, true),
+      typeAction: (m.typeAction || 'url').trim(),
+      actionUrl: (m.urlBoutonAction || '').trim(),
+      idLecon: (m.idLecon || '').trim(),
+      idBloc: (m.idBloc || '').trim(),
+      showDetailBtn: asBool(m.afficherBoutonDetails, true),
+      detailLabel: (m.libelleBoutonDetails || '<strong>Learn more</strong>').trim() || '<strong>Learn more</strong>',
+      detailActionType: (m.typeActionBoutonDetails || 'modal').trim(),
+      detailActionUrl: (m.urlBoutonDetails || '').trim(),
+      detailIdLecon: (m.idLeconBoutonDetails || '').trim(),
+      detailIdBloc: (m.idBlocBoutonDetails || '').trim(),
+      showDescription: asBool(m.afficherModaleDescription, true),
+      showBadges: asBool(m.afficherModaleBadges, true),
+      showObjectives: asBool(m.afficherModaleObjectifs, true),
+      showIndicators: asBool(m.afficherModaleIndicateurs, true)
+    };
+  });
+}
+
+function updateModalActionButton(d) {
+  const ctaBtn = document.getElementById('modal-cta');
+  const footer = ctaBtn.closest('.modal-footer');
+  const show = d && asBool(d.showAction, true) && !!stripHtml(d.cta || '').trim();
+  ctaBtn.hidden = !show;
+  if (show) {
+    ctaBtn.innerHTML = `${d.cta} `;
+    const type = (d.typeAction || 'url').trim();
+    let hasTarget = false;
+    if (type === 'lesson') hasTarget = !!(d.idLecon || '').trim();
+    else if (type === 'block') hasTarget = !!(d.idBloc || '').trim();
+    else hasTarget = !!(d.actionUrl || '').trim();
+    ctaBtn.disabled = !hasTarget;
+    ctaBtn.title = hasTarget ? '' : 'Add a target in the edit form';
+    const hint = document.getElementById('modal-cta-hint');
+    if (hint) {
+      hint.textContent = hasTarget ? '' : 'Add a target in the edit form';
+      if (hasTarget) ctaBtn.removeAttribute('aria-describedby');
+      else ctaBtn.setAttribute('aria-describedby', 'modal-cta-hint');
+    }
+  }
+  footer.classList.toggle('cta-hidden', !show);
+}
+
+function clearPanelLock(accordion) {
+  if (lockedPanelIndex === null) return;
+  const prev = accordion.querySelector(`.panel[data-panel="${lockedPanelIndex}"]`);
+  if (prev) prev.classList.remove('locked');
+  lockedPanelIndex = null;
+  accordion.classList.remove('has-locked-panel');
+}
+
+function lockPanel(accordion, index) {
+  clearPanelLock(accordion);
+  const panel = accordion.querySelector(`.panel[data-panel="${index}"]`);
+  if (!panel) return;
+  panel.classList.add('locked', 'active');
+  lockedPanelIndex = index;
+  accordion.classList.add('has-locked-panel');
+}
+
+function formatAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function pauseOtherAudios(except) {
+  audioPlayers.forEach((p) => {
+    if (p !== except && !p.audio.paused) p.audio.pause();
+  });
+}
+
+function createPanelAudioPlayer(data, cfg) {
+  if (!data.audioUrl) return null;
+
+  const labels = {
+    playing: cfg.libelleAudioLecture || '<strong>Now playing</strong>',
+    paused: cfg.libelleAudioPause || '<strong>Paused - click to resume</strong>'
+  };
+
+  const bar = document.createElement('div');
+  bar.className = 'panel-audio';
+  bar.setAttribute('aria-hidden', 'true');
+
+  const audio = document.createElement('audio');
+  audio.preload = 'metadata';
+  audio.src = data.audioUrl;
+  bar.appendChild(audio);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'audio-btn';
+  btn.tabIndex = -1;
+  btn.setAttribute('aria-label', `Play or pause narration: ${stripHtml(data.shortTitle || data.title || '')}`.trim());
+  const icon = document.createElement('span');
+  icon.className = 'material-icons';
+  icon.textContent = 'play_arrow';
+  btn.appendChild(icon);
+  bar.appendChild(btn);
+
+  const main = document.createElement('div');
+  main.className = 'audio-main';
+
+  const status = document.createElement('div');
+  status.className = 'audio-status';
+  status.innerHTML = labels.paused;
+
+  const progress = document.createElement('div');
+  progress.className = 'audio-progress';
+  progress.tabIndex = -1;
+  progress.setAttribute('role', 'slider');
+  progress.setAttribute('aria-label', 'Audio progress');
+  progress.setAttribute('aria-valuemin', '0');
+  progress.setAttribute('aria-valuemax', '0');
+  progress.setAttribute('aria-valuenow', '0');
+  const fill = document.createElement('div');
+  fill.className = 'audio-progress-fill';
+  progress.appendChild(fill);
+
+  const times = document.createElement('div');
+  times.className = 'audio-times';
+  const cur = document.createElement('span');
+  cur.className = 'audio-cur';
+  cur.textContent = '0:00';
+  const dur = document.createElement('span');
+  dur.className = 'audio-dur';
+  dur.textContent = '0:00';
+  times.appendChild(cur);
+  times.appendChild(dur);
+
+  main.appendChild(status);
+  main.appendChild(progress);
+  main.appendChild(times);
+  bar.appendChild(main);
+
+  if (data.transcript) {
+    const transcriptLabel = stripHtml(cfg.libelleTranscription || 'Transcript') || 'Transcript';
+    const transcriptBtn = document.createElement('button');
+    transcriptBtn.type = 'button';
+    transcriptBtn.className = 'audio-transcript-btn';
+    transcriptBtn.tabIndex = -1;
+    transcriptBtn.setAttribute('aria-label', transcriptLabel);
+    transcriptBtn.title = transcriptLabel;
+    transcriptBtn.setAttribute('aria-expanded', 'false');
+    const tIcon = document.createElement('span');
+    tIcon.className = 'material-icons';
+    tIcon.textContent = 'subject';
+    transcriptBtn.appendChild(tIcon);
+    bar.appendChild(transcriptBtn);
+
+    const transcript = document.createElement('div');
+    transcript.className = 'panel-transcript';
+    transcript.setAttribute('role', 'region');
+    transcript.setAttribute('aria-label', transcriptLabel);
+    transcript.tabIndex = -1;
+    const transcriptId = 'transcript-' + Math.random().toString(36).slice(2, 9);
+    transcript.id = transcriptId;
+    transcriptBtn.setAttribute('aria-controls', transcriptId);
+    const transcriptInner = document.createElement('div');
+    transcriptInner.className = 'panel-transcript-inner';
+    transcriptInner.innerHTML = data.transcript;
+    transcript.appendChild(transcriptInner);
+    bar.appendChild(transcript);
+
+    transcriptBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = transcript.classList.toggle('open');
+      transcriptBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) transcript.focus();
+    });
+    transcript.addEventListener('click', (e) => e.stopPropagation());
+    transcript.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        transcript.classList.remove('open');
+        transcriptBtn.setAttribute('aria-expanded', 'false');
+        transcriptBtn.focus();
+      }
+    });
+  }
+
+  const player = {
+    el: bar,
+    audio,
+    autoplay: !!data.audioAutoplay,
+    play() {
+      pauseOtherAudios(this);
+      return audio.play();
+    },
+    pause() {
+      if (!audio.paused) audio.pause();
+    }
+  };
+
+  function syncIconAndStatus() {
+    icon.textContent = audio.paused ? 'play_arrow' : 'pause';
+    status.innerHTML = audio.paused ? labels.paused : labels.playing;
+  }
+
+  function updateProgress() {
+    const d = audio.duration;
+    const pct = isFinite(d) && d > 0 ? (audio.currentTime / d) * 100 : 0;
+    fill.style.width = `${pct}%`;
+    cur.textContent = formatAudioTime(audio.currentTime);
+    progress.setAttribute('aria-valuenow', String(Math.floor(audio.currentTime)));
+    progress.setAttribute('aria-valuetext', `${formatAudioTime(audio.currentTime)} of ${formatAudioTime(d || 0)}`);
+  }
+
+  audio.addEventListener('loadedmetadata', () => {
+    dur.textContent = formatAudioTime(audio.duration);
+    progress.setAttribute('aria-valuemax', String(Math.floor(audio.duration || 0)));
+    updateProgress();
+  });
+  audio.addEventListener('play', syncIconAndStatus);
+  audio.addEventListener('pause', syncIconAndStatus);
+  audio.addEventListener('timeupdate', updateProgress);
+  audio.addEventListener('ended', () => {
+    audio.currentTime = 0;
+    syncIconAndStatus();
+    updateProgress();
+  });
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (audio.paused) player.play().catch(() => {});
+    else player.pause();
+  });
+
+  function seekToClientX(clientX) {
+    if (!isFinite(audio.duration) || audio.duration <= 0) return;
+    const rect = progress.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    audio.currentTime = ratio * audio.duration;
+    updateProgress();
+  }
+
+  progress.addEventListener('click', (e) => {
+    e.stopPropagation();
+    seekToClientX(e.clientX);
+  });
+
+  progress.addEventListener('keydown', (e) => {
+    if (!isFinite(audio.duration) || audio.duration <= 0) return;
+    let handled = true;
+    if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+    else if (e.key === 'ArrowLeft') audio.currentTime = Math.max(0, audio.currentTime - 5);
+    else if (e.key === 'Home') audio.currentTime = 0;
+    else if (e.key === 'End') audio.currentTime = audio.duration;
+    else handled = false;
+    if (handled) {
+      e.preventDefault();
+      e.stopPropagation();
+      updateProgress();
+    }
+  });
+
+  bar.addEventListener('click', (e) => e.stopPropagation());
+
+  audioPlayers.push(player);
+  return player;
+}
+
+function attemptPanelAutoplay(panel) {
+  const ap = panel._audioPlayer;
+  if (!ap || !ap.autoplay || panel._audioAutoTried) return;
+  const pr = ap.play();
+  if (pr && pr.then) {
+    pr.then(() => {
+      panel._audioAutoTried = true;
+      if (pendingAutoplayPanel === panel) pendingAutoplayPanel = null;
+    }).catch(() => {
+      pendingAutoplayPanel = panel;
+    });
+  } else {
+    panel._audioAutoTried = true;
+  }
+}
+
+function primeAutoplayAudio(e) {
+  const panel = pendingAutoplayPanel;
+  if (!panel) return;
+  if (e && e.target && e.target.closest && e.target.closest('.panel')) return;
+  const expanded = panel.classList.contains('active') || panel.classList.contains('locked');
+  const ap = panel._audioPlayer;
+  if (expanded && ap && ap.audio.paused) {
+    ap.play().then(() => {
+      panel._audioAutoTried = true;
+      pendingAutoplayPanel = null;
+    }).catch(() => {});
+  } else {
+    pendingAutoplayPanel = null;
+  }
+}
+
+document.addEventListener('pointerdown', primeAutoplayAudio, true);
+document.addEventListener('keydown', primeAutoplayAudio, true);
+document.addEventListener('touchstart', primeAutoplayAudio, true);
+
+function refreshPanelTabbing(accordion) {
+  accordion.querySelectorAll('.panel').forEach((panel) => {
+    const expanded = panel.classList.contains('active') || panel.classList.contains('locked');
+    panel.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    const content = panel.querySelector('.panel-content');
+    if (content) {
+      if (expanded) content.removeAttribute('aria-hidden');
+      else content.setAttribute('aria-hidden', 'true');
+    }
+    const audioBar = panel.querySelector('.panel-audio');
+    if (audioBar) {
+      if (expanded) audioBar.removeAttribute('aria-hidden');
+      else audioBar.setAttribute('aria-hidden', 'true');
+    }
+    panel.querySelectorAll('.btn-action, .audio-btn, .audio-progress, .audio-transcript-btn').forEach((el) => {
+      el.tabIndex = expanded ? 0 : -1;
+    });
+  });
+}
+
+function renderAccordion(cfg, modules) {
+  const accordion = document.getElementById('accordion');
+  accordion.innerHTML = '';
+  accordion.dataset.orientation = cfg.orientationMode === 'vertical' ? 'vertical' : 'auto';
+  lockedPanelIndex = null;
+  audioPlayers = [];
+
+  if (!modules.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = 'Add at least one tab in the edit form.';
+    accordion.appendChild(empty);
+    return;
+  }
+
+  const showNumbers = asBool(cfg.afficherNumeros, true);
+  const lockOnClick = asBool(cfg.verrouillerPanneauAuClic, false);
+
+  modules.forEach((m, index) => {
+    const data = panelData[index];
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.tabIndex = 0;
+    panel.setAttribute('role', 'listitem');
+    panel.dataset.panel = String(index);
+    panel.setAttribute('aria-label', `Tab ${index + 1}: ${stripHtml(data.shortTitle)}`);
+    panel.setAttribute('aria-expanded', 'false');
+
+    const color = document.createElement('div');
+    color.className = 'panel-color';
+    color.style.background = data.panelColor;
+    panel.appendChild(color);
+
+    const bg = document.createElement('div');
+    bg.className = 'panel-bg';
+    if (data.bgImage) bg.style.backgroundImage = `url('${data.bgImage.replace(/'/g, '%27')}')`;
+    panel.appendChild(bg);
+
+    panel.appendChild(Object.assign(document.createElement('div'), { className: 'overlay' }));
+
+    const lockIcon = document.createElement('div');
+    lockIcon.className = 'panel-lock';
+    lockIcon.setAttribute('aria-hidden', 'true');
+    const lockSpan = document.createElement('span');
+    lockSpan.className = 'material-icons';
+    lockSpan.textContent = 'lock';
+    lockIcon.appendChild(lockSpan);
+    panel.appendChild(lockIcon);
+
+    const titleV = document.createElement('div');
+    titleV.className = 'title-vertical';
+
+    if (showNumbers) {
+      const num = document.createElement('div');
+      num.className = 'panel-number';
+      const numberText = formatTabNumber(index, cfg.formatNumeroModule);
+      const prefixText = stripHtml(cfg.prefixeNumeroModule || '').trim();
+      if (prefixText) {
+        num.textContent = `${prefixText} ${numberText}`;
+        num.classList.add('pill');
+      } else {
+        num.textContent = numberText;
+      }
+      titleV.appendChild(num);
+    }
+
+    const titleSpan = document.createElement('span');
+    titleSpan.innerHTML = data.shortTitle;
+    titleV.appendChild(titleSpan);
+    panel.appendChild(titleV);
+
+    const content = document.createElement('div');
+    content.className = 'panel-content';
+    content.setAttribute('aria-hidden', 'true');
+
+    if (data.tag) {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.innerHTML = data.tag;
+      tag.style.color = data.tagColor;
+      content.appendChild(tag);
+    }
+
+    const h2 = document.createElement('h2');
+    h2.innerHTML = data.title;
+    content.appendChild(h2);
+
+    const resume = document.createElement('div');
+    resume.className = 'resume';
+    resume.innerHTML = data.summary || '';
+    content.appendChild(resume);
+
+    if (data.showDetailBtn) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-action';
+      btn.tabIndex = -1;
+      btn.innerHTML = data.detailLabel;
+      if (!detailActionHasTarget(data)) {
+        btn.disabled = true;
+        btn.title = 'Add a target in the edit form';
+      }
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        executeDetailButtonAction(index, cfg);
+      });
+      content.appendChild(btn);
+    }
+
+    const audioPlayer = createPanelAudioPlayer(data, cfg);
+    if (audioPlayer) {
+      panel._audioPlayer = audioPlayer;
+      panel.appendChild(audioPlayer.el);
+    }
+
+    panel.appendChild(content);
+
+    panel.addEventListener('mouseenter', () => {
+      if (lockedPanelIndex !== null && lockedPanelIndex !== index) return;
+      accordion.querySelectorAll('.panel').forEach((p) => {
+        if (!p.classList.contains('locked')) p.classList.remove('active');
+      });
+      panel.classList.add('active');
+      refreshPanelTabbing(accordion);
+      markPanelVisited(index, cfg, modules.length);
+      attemptPanelAutoplay(panel);
+    });
+
+    panel.addEventListener('mouseleave', () => {
+      const wasLocked = panel.classList.contains('locked');
+      if (!wasLocked) panel.classList.remove('active');
+      refreshPanelTabbing(accordion);
+    });
+
+    panel.addEventListener('focusin', () => {
+      if (lockedPanelIndex !== null && lockedPanelIndex !== index) return;
+      accordion.querySelectorAll('.panel').forEach((p) => {
+        if (!p.classList.contains('locked')) p.classList.remove('active');
+      });
+      panel.classList.add('active');
+      refreshPanelTabbing(accordion);
+      markPanelVisited(index, cfg, modules.length);
+      attemptPanelAutoplay(panel);
+    });
+
+    panel.addEventListener('focusout', (e) => {
+      if (panel.contains(e.relatedTarget)) return;
+      const wasLocked = panel.classList.contains('locked');
+      if (!wasLocked) panel.classList.remove('active');
+      refreshPanelTabbing(accordion);
+    });
+
+    panel.addEventListener('click', () => {
+      markPanelVisited(index, cfg, modules.length);
+      if (lockOnClick) {
+        if (lockedPanelIndex === index) {
+          clearPanelLock(accordion);
+          panel.classList.remove('active');
+          refreshPanelTabbing(accordion);
+          return;
+        }
+        if (lockedPanelIndex !== null) clearPanelLock(accordion);
+        else {
+          lockPanel(accordion, index);
+          refreshPanelTabbing(accordion);
+          return;
+        }
+      }
+      accordion.querySelectorAll('.panel').forEach((p) => {
+        if (p !== panel) p.classList.remove('active');
+      });
+      panel.classList.toggle('active');
+      refreshPanelTabbing(accordion);
+    });
+
+    panel.addEventListener('keydown', (e) => {
+      if (e.target !== panel) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        panel.click();
+      }
+    });
+
+    accordion.appendChild(panel);
+  });
+}
+
+function checkCompletion(cfg, totalPanels) {
+  if (completed) return;
+  const mode = cfg.conditionCompletion || 'panels';
+  const allPanelsVisited = visitedPanels.size >= totalPanels;
+  if (mode === 'modals') {
+    // Requires all panels + all available modals
+    const allModalsVisited = totalModalsAvailable === 0 || visitedModals.size >= totalModalsAvailable;
+    if (allPanelsVisited && allModalsVisited) {
+      completed = true;
+      sdk.markAsComplete();
+    }
+  } else {
+    // Default mode: all panels
+    if (allPanelsVisited) {
+      completed = true;
+      sdk.markAsComplete();
+    }
+  }
+}
+
+function markPanelVisited(index, cfg, totalPanels) {
+  visitedPanels.add(index);
+  checkCompletion(cfg, totalPanels);
+}
+
+let modalTrigger = null;
+
+const MODAL_FOCUSABLE_SELECTOR = [
+  'button:not([disabled])',
+  'a[href]',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+function getModalFocusable() {
+  const modal = document.getElementById('modal');
+  if (!modal) return [];
+  return Array.from(modal.querySelectorAll(MODAL_FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hidden && el.offsetParent !== null && el.getAttribute('aria-hidden') !== 'true'
+  );
+}
+
+function trapModalTab(e) {
+  const modal = document.getElementById('modal');
+  const focusable = getModalFocusable();
+  if (!focusable.length) {
+    e.preventDefault();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  const insideModal = modal && modal.contains(active);
+  if (e.shiftKey) {
+    if (active === first || !insideModal) {
+      e.preventDefault();
+      last.focus();
+    }
+  } else if (active === last || !insideModal) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+function setBackgroundInert(on) {
+  document.querySelectorAll('header, .accordion-wrapper').forEach((el) => {
+    if (on) {
+      el.setAttribute('inert', '');
+      el.setAttribute('aria-hidden', 'true');
+    } else {
+      el.removeAttribute('inert');
+      el.removeAttribute('aria-hidden');
+    }
+  });
+}
+
+function openModal(index) {
+  const d = panelData[index];
+  if (!d) return;
+
+  modalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+  visitedModals.add(index);
+  if (interactiveCfg) checkCompletion(interactiveCfg, panelData.length);
+
+  currentModalIndex = index;
+  const backdrop = document.getElementById('modal-backdrop');
+  document.getElementById('modal-title').innerHTML = d.title;
+
+  const hero = document.getElementById('modal-hero');
+  hero.style.backgroundImage = d.image ? `url('${d.image.replace(/'/g, '%27')}')` : 'none';
+
+  const showDescription = asBool(d.showDescription, true);
+  const showBadges = asBool(d.showBadges, true);
+  const showObjectives = asBool(d.showObjectives, true);
+  const showIndicators = asBool(d.showIndicators, true);
+
+  const sectionDescription = document.getElementById('modal-section-desc');
+  sectionDescription.hidden = !showDescription;
+  document.getElementById('modal-desc').innerHTML = showDescription ? d.desc || '' : '';
+
+  const metaEl = document.getElementById('modal-meta');
+  metaEl.hidden = !showBadges;
+  metaEl.innerHTML = showBadges
+    ? d.badges
+        .map((b) => `<span class="modal-badge ${escapeHtml(b.type)}">${b.label}</span>`)
+        .join('')
+    : '';
+
+  const sectionObjectifs = document.getElementById('modal-section-objectifs');
+  sectionObjectifs.hidden = !showObjectives;
+  const objEl = document.getElementById('modal-objectives');
+  objEl.innerHTML = showObjectives
+    ? d.objectives.map((o) => `<li>${o}</li>`).join('')
+    : '';
+
+  const sectionIndicateurs = document.getElementById('modal-section-indicateurs');
+  sectionIndicateurs.hidden = !showIndicators;
+  const statsEl = document.getElementById('modal-stats');
+  statsEl.innerHTML = showIndicators
+    ? d.stats
+        .map(
+          (s) =>
+            `<div class="stat-card"><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div>`
+        )
+        .join('')
+    : '';
+
+  updateModalActionButton(d);
+
+  setBackgroundInert(true);
+  backdrop.hidden = false;
+  backdrop.classList.add('open');
+  document.getElementById('modal').scrollTop = 0;
+
+  const focusTarget = document.getElementById('modal-close-x');
+  if (focusTarget) requestAnimationFrame(() => focusTarget.focus());
+}
+
+function closeModal() {
+  const backdrop = document.getElementById('modal-backdrop');
+  backdrop.classList.remove('open');
+  backdrop.hidden = true;
+  currentModalIndex = null;
+  setBackgroundInert(false);
+  if (modalTrigger && typeof modalTrigger.focus === 'function') modalTrigger.focus();
+  modalTrigger = null;
+}
+
+function wireModal(cfg) {
+  document.getElementById('modal-close-x').addEventListener('click', closeModal);
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  document.getElementById('modal-cta').addEventListener('click', () => {
+    const d = panelData[currentModalIndex];
+    if (d) executeAction(d, cfg);
+  });
+  document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-backdrop') closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    const backdrop = document.getElementById('modal-backdrop');
+    if (backdrop.hidden) return;
+    if (e.key === 'Escape') {
+      closeModal();
+      return;
+    }
+    if (e.key === 'Tab') trapModalTab(e);
+  });
+}
+
+const ROOT_DEFAULTS = {
+  titrePage: '<strong>Learning Path</strong>',
+  sousTitre: 'Hover or click on a tab to explore it',
+  orientationMode: 'auto',
+  afficherNumeros: true,
+  formatNumeroModule: 'padded',
+  prefixeNumeroModule: '',
+  verrouillerPanneauAuClic: false,
+  popupActionLargeur: 900,
+  popupActionHauteur: 500,
+  couleurFondPage: '#0f172a',
+  couleurFondAccordeon: '#1e293b',
+  couleurAccent: '#2563eb',
+  couleurBadge1: '#1d4ed8',
+  couleurBadge2: '#15803d',
+  couleurBadge3: '#7c3aed',
+  hauteurAccordeon: 500,
+  libelleFermer: '<strong>Close</strong>',
+  libelleSectionDescription: '<strong>Description</strong>',
+  libelleSectionObjectifs: '<strong>Learning objectives</strong>',
+  libelleSectionIndicateurs: '<strong>Key indicators</strong>',
+  libelleAudioLecture: '<strong>Now playing</strong>',
+  libelleAudioPause: '<strong>Paused - click to resume</strong>',
+  libelleTranscription: 'Transcript',
+  titrePrincipalFontSize: 32,
+  titrePrincipalTextColor: '#ffffff',
+  sousTitreFontSize: 16,
+  sousTitreTextColor: '#94a3b8',
+  titreVoletReplieFontSize: 17,
+  titreVoletReplieTextColor: '#ffffff',
+  numeroModuleFontSize: 18,
+  numeroModuleTextColor: '#ffffff',
+  etiquetteModuleFontSize: 11,
+  etiquetteModuleTextColor: '#ffffff',
+  titreDeveloppeFontSize: 24,
+  titreDeveloppeTextColor: '#ffffff',
+  resumeModuleFontSize: 14,
+  resumeModuleTextColor: '#e2e8f0',
+  boutonEnSavoirPlusFontSize: 14,
+  boutonEnSavoirPlusTextColor: '#ffffff',
+  modaleTitreFontSize: 24,
+  modaleTitreTextColor: '#ffffff',
+  modaleBadgeFontSize: 11,
+  modaleBadgeTextColor: '#1d4ed8',
+  modaleTitreSectionFontSize: 16,
+  modaleTitreSectionTextColor: '#0f172a',
+  modaleDescriptionFontSize: 14,
+  modaleDescriptionTextColor: '#475569',
+  modaleObjectifFontSize: 14,
+  modaleObjectifTextColor: '#334155',
+  modaleStatValeurFontSize: 22,
+  modaleStatValeurTextColor: '#2563eb',
+  modaleStatLibelleFontSize: 11,
+  modaleStatLibelleTextColor: '#94a3b8',
+  modaleBoutonFermerFontSize: 14,
+  modaleBoutonFermerTextColor: '#64748b',
+  modaleBoutonActionFontSize: 14,
+  modaleBoutonActionTextColor: '#ffffff'
+};
+
+/**
+ * Mighty ne fusionne getState que pour les clés racine absentes.
+ * parcoursOnglets remplace parcoursModules pour réécrire les toggles persistés à false.
+ */
+async function resolveParcoursConfig() {
+  let cfg = await sdk.state.getState(ROOT_DEFAULTS);
+
+  const needsOnglets =
+    !Array.isArray(cfg.parcoursOnglets) || cfg.parcoursOnglets.length === 0;
+
+  if (needsOnglets) {
+    const source = resolveParcoursModulesSource(cfg) || DEFAULT_MODULES;
+    cfg = await sdk.state.getState({
+      ...ROOT_DEFAULTS,
+      ...cfg,
+      parcoursOnglets: seedModuleDetailFields(source)
+    });
+  } else if (modulesNeedDetailSeed(cfg.parcoursOnglets)) {
+    cfg = await sdk.state.getState({
+      ...ROOT_DEFAULTS,
+      ...cfg,
+      parcoursOnglets: seedModuleDetailFields(cfg.parcoursOnglets)
+    });
+  }
+
+  return cfg;
+}
+
+sdk.onSdkReady(async () => {
+  const cfg = await resolveParcoursConfig();
+  interactiveCfg = cfg;
+
+  document.getElementById('page-title').innerHTML = cfg.titrePage || '';
+  document.getElementById('page-subtitle').innerHTML = cfg.sousTitre || '';
+  document.getElementById('label-section-desc').innerHTML = cfg.libelleSectionDescription || 'Description';
+  document.getElementById('label-section-objectifs').innerHTML = cfg.libelleSectionObjectifs || 'Learning objectives';
+  document.getElementById('label-section-indicateurs').innerHTML = cfg.libelleSectionIndicateurs || 'Key indicators';
+  document.getElementById('modal-close-btn').innerHTML = cfg.libelleFermer || 'Close';
+
+  applyTheme(cfg);
+  applyTextTheme(cfg);
+
+  const modules = normalizeModules(cfg.parcoursOnglets, cfg);
+  panelData = buildPanelData(modules);
+  // Count available modals
+  totalModalsAvailable = modules.filter((m) => {
+    if (!asBool(m.afficherBoutonDetails, true)) return false;
+    return (m.typeActionBoutonDetails || 'modal').trim() === 'modal';
+  }).length;
+  renderAccordion(cfg, modules);
+  wireModal(cfg);
+});
+</script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

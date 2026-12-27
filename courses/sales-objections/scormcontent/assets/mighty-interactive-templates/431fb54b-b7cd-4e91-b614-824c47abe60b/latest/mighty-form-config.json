@@ -1,0 +1,229 @@
+{
+    "version": 1,
+    "name": "Numbered slide carousel",
+    "formElements": [
+        {
+            "type": "collection-manager",
+            "formKey": "slides",
+            "itemSingularLabel": "Slide",
+            "itemPluralLabel": "Slides",
+            "itemTitleProperty": "heading",
+            "itemEditorFormElements": [
+                {
+                    "type": "richtext-input",
+                    "formKey": "heading",
+                    "label": "Heading",
+                    "inputMinHeight": "40px"
+                },
+                {
+                    "type": "richtext-input",
+                    "formKey": "body",
+                    "label": "Body text"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Layout",
+            "expandable": true,
+            "collapsed": false,
+            "formElements": [
+                {
+                    "type": "toggle-input",
+                    "formKey": "showSlideNumber",
+                    "label": "Show slide number"
+                },
+                {
+                    "type": "selector-input",
+                    "formKey": "controlsPosition",
+                    "label": "Navigation buttons position",
+                    "helperText": "The progress dots move to the opposite side.",
+                    "options": [
+                        { "label": "Left", "value": "left" },
+                        { "label": "Right", "value": "right" }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Labels",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "prevLabel",
+                    "label": "Previous button label",
+                    "helperText": "Used for screen readers and the hover tooltip — the button itself always shows an arrow icon."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "nextLabel",
+                    "label": "Next button label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "startOverLabel",
+                    "label": "Start over button label"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Appearance",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "selector-input",
+                    "formKey": "themePreset",
+                    "label": "Theme",
+                    "helperText": "Dark and Light apply a full curated palette. Choose Custom to use the individual colors below.",
+                    "options": [
+                        { "label": "Custom", "value": "custom" },
+                        { "label": "Dark", "value": "dark" },
+                        { "label": "Light", "value": "light" }
+                    ]
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "backgroundColor",
+                    "label": "Card background",
+                    "isClearColorAvailable": false
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "cornerRadius",
+                    "label": "Corner radius",
+                    "minValue": 0,
+                    "maxValue": 40,
+                    "stepSize": 1
+                },
+                {
+                    "type": "toggle-input",
+                    "formKey": "cardShadow",
+                    "label": "Card shadow"
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "shadowIntensity",
+                    "label": "Shadow intensity",
+                    "minValue": 0,
+                    "maxValue": 100,
+                    "stepSize": 1,
+                    "visibilityCondition": {
+                        "operator": "and",
+                        "conditions": [
+                            {
+                                "fieldPath": "$form.cardShadow",
+                                "fieldType": "boolean",
+                                "condition": { "operator": "eq", "matchValue": true }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "numberColor",
+                    "label": "Slide number color",
+                    "visibilityCondition": {
+                        "operator": "and",
+                        "conditions": [
+                            {
+                                "fieldPath": "$form.showSlideNumber",
+                                "fieldType": "boolean",
+                                "condition": { "operator": "eq", "matchValue": true }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "dotColor",
+                    "label": "Inactive progress dot color"
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "activeDotColor",
+                    "label": "Active progress dot color"
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "bodyColor",
+                    "label": "Body text color"
+                },
+                {
+                    "type": "panel",
+                    "headerTitle": "Buttons",
+                    "formElements": [
+                        {
+                            "type": "color-input",
+                            "formKey": "accentColor",
+                            "label": "Background",
+                            "helperText": "Used for the Previous, Next/Start over buttons."
+                        },
+                        {
+                            "type": "color-input",
+                            "formKey": "buttonTextColor",
+                            "label": "Text color"
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "buttonFontSize",
+                            "label": "Text size",
+                            "minValue": 12,
+                            "maxValue": 20,
+                            "stepSize": 1
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "buttonCornerRadius",
+                            "label": "Corner radius",
+                            "minValue": 0,
+                            "maxValue": 40,
+                            "stepSize": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Accessibility",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "languageCode",
+                    "label": "Language code",
+                    "helperText": "BCP-47 code matching your slides' language (e.g. en, es, fr-CA). Screen readers use it to choose pronunciation."
+                },
+                {
+                    "type": "message",
+                    "message": "If left at their default English text, the 3 fields below switch to French or Spanish automatically when Language code is set to fr or es (any region, e.g. fr-CA, es-MX). Edit a field yourself to override the automatic translation for just that field.",
+                    "appearance": "neutral"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "screenReaderLabel",
+                    "label": "Screen reader description",
+                    "helperText": "Describes the carousel as a whole. Use {total} where the slide count should appear."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "slideAnnouncement",
+                    "label": "Slide change announcement",
+                    "helperText": "Read by screen readers each time the slide changes. Use {number}, {total}, and {heading} as placeholders."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "dotAriaLabel",
+                    "label": "Progress dot label",
+                    "helperText": "Read by screen readers for each progress dot. Use {number} where the slide number should appear."
+                }
+            ]
+        }
+    ]
+}

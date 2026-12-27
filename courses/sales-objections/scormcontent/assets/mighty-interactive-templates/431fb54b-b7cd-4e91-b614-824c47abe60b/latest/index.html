@@ -1,0 +1,654 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numbered slide carousel</title>
+    
+    <style>
+        * { box-sizing: border-box; }
+
+        /* Page background stays transparent so the lesson's own background shows through. Not author-configurable. */
+        html, body {
+            background: transparent;
+        }
+
+        /* Outer padding is set dynamically in JS (see onSdkReady), sized to
+           whatever the shadow actually needs — a fixed value here would either
+           clip a strong shadow against the iframe edge or waste space when
+           there's no shadow at all. The platform's own baseline reset already
+           zeroes margin/padding on html/body, so nothing else is declared here. */
+
+        /* Shadow lives on its own wrapper: box-shadow and overflow:hidden on the
+           same element clip each other, which is what caused the ragged glow. */
+        .card-shadow {
+            position: relative;
+        }
+
+        .card {
+            position: relative;
+            padding: 40px 44px;
+            overflow: hidden;
+        }
+
+        .viewport {
+            overflow: hidden;
+        }
+
+        .track {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .slide {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding-right: 8px;
+            background: transparent;
+        }
+
+        .slide-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .slide-number {
+            font-family: inherit;
+            font-weight: 600;
+            line-height: 1;
+            flex-shrink: 0;
+            font-size: 23px;
+            min-width: var(--number-col-width);
+        }
+
+        .slide-heading {
+            font-family: inherit;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.25;
+            font-size: 24px;
+            color: #f4ead9;
+        }
+
+        .slide-body {
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0;
+            margin-left: var(--body-indent);
+            background: transparent;
+        }
+
+        .slide-body p {
+            margin: 0 0 10px 0;
+        }
+
+        .slide-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 32px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            padding: 10px 20px;
+            font-size: var(--button-font-size);
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.97);
+        }
+
+        .nav-btn.prev {
+            padding: 10px 16px;
+        }
+
+        .nav-btn.prev svg {
+            display: block;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dots-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .dot {
+            height: 6px;
+            width: 20px;
+            box-sizing: content-box;
+            /* Invisible padding enlarges the tap target without changing the
+               visible pill's own footprint. The pill itself is a separate
+               inner element (.dot-fill) that always fills 100% of this
+               content box, so border-radius is computed against the true
+               visible box, never the padded one — that mismatch is what
+               produced the distorted oval before. Because the size set here
+               (and overridden on mobile below) is the actual layout width of
+               .dot, shrinking it on narrow screens still shrinks the real
+               footprint the row of dots takes up, not just its appearance. */
+            padding: 9px 2px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: width 0.2s ease;
+        }
+
+        .dot-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 999px;
+            transition: background-color 0.2s ease;
+        }
+
+        .dot.active {
+            width: 34px;
+        }
+
+        /* Compact "X / N" counter shown instead of dots on narrow screens
+           once there are enough slides that individual dots would crowd out
+           the nav buttons. Hidden by default; enabled per breakpoint below. */
+        .dots-compact {
+            display: none;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            padding: 0;
+            margin: -1px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .track,
+            .nav-btn,
+            .dot {
+                transition: none;
+            }
+        }
+
+        /* Responsive: narrow blocks (small phones, narrow Rise columns) get
+           tighter padding, smaller heading/number sizes, and more compact
+           controls — everything stays on one line, nothing wraps. */
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px 18px;
+            }
+
+            .slide-heading {
+                font-size: 18px;
+            }
+
+            .slide-number {
+                font-size: 17px;
+                min-width: calc(var(--number-col-width) * 0.75);
+            }
+
+            .slide-body {
+                margin-left: calc(var(--body-indent) * 0.75);
+            }
+
+            .controls {
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+
+            .nav-buttons {
+                gap: 6px;
+            }
+
+            .nav-btn {
+                padding: 7px 12px;
+                font-size: calc(var(--button-font-size) - 2px);
+                white-space: nowrap;
+            }
+
+            .nav-btn.prev {
+                padding: 7px 10px;
+            }
+
+            .dots {
+                gap: 5px;
+            }
+
+            .dot {
+                width: 12px;
+            }
+
+            .dot.active {
+                width: 22px;
+            }
+
+            /* Beyond ~6 slides, individual dots (even shrunk) start pushing
+               the Previous/Next buttons off the edge on narrow screens — swap
+               to a compact "X / N" counter instead. */
+            .dots-wrapper.many-slides .dots {
+                display: none;
+            }
+
+            .dots-wrapper.many-slides .dots-compact {
+                display: inline-flex;
+                align-items: center;
+            }
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+        <div class="card-shadow" id="cardShadow">
+        <div class="card" id="card">
+            <span class="sr-only" id="liveRegion" role="status" aria-live="polite"></span>
+            <div class="viewport">
+                <div class="track" id="track"></div>
+            </div>
+            <div class="controls">
+                <div class="nav-buttons" id="navButtons">
+                    <button class="nav-btn prev" id="prevBtn" aria-label="Previous">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <button class="nav-btn next" id="nextBtn">Next</button>
+                </div>
+                <div class="dots-wrapper" id="dotsWrapper">
+                    <div class="dots" id="dots"></div>
+                    <div class="dots-compact" id="dotsCompact" aria-hidden="true"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+
+        sdk.onSdkReady(async () => {
+            sdk.registerTracking({
+                completion: { description: 'Completes after the learner has viewed every slide in the carousel' },
+            });
+
+            const defaultSlides = [
+                {
+                    heading: 'Length: 12+ Characters',
+                    body: '<p>Short passwords fall to brute-force attacks in minutes. Aim for at least 12 characters &mdash; longer is always stronger.</p>',
+                },
+                {
+                    heading: 'Uniqueness: One Per Account',
+                    body: '<p>If you reuse a password and one service is breached, every account with that password is compromised. Your Outlook, SharePoint, and Teams accounts each need their own password.</p>',
+                },
+                {
+                    heading: 'Storage: Use a Password Manager',
+                    body: '<p>Writing passwords down or reusing patterns is risky. A password manager generates and stores strong, unique passwords so you only need to remember one.</p>',
+                },
+            ];
+
+            // Defined once here so the same English strings back both the getState
+            // defaults below and the "has this field been customized?" check used by
+            // the translation dictionary further down.
+            const accessibilityDefaults = {
+                screenReaderLabel: 'Carousel with {total} slides. Use the Previous and Next buttons, or the dots, to navigate.',
+                slideAnnouncement: 'Slide {number} of {total}: {heading}',
+                dotAriaLabel: 'Go to slide {number}',
+            };
+
+            const config = await sdk.state.getState({
+                slides: defaultSlides,
+                controlsPosition: 'right',
+                showSlideNumber: true,
+                prevLabel: 'Previous',
+                nextLabel: 'Next',
+                startOverLabel: 'Start over',
+                backgroundColor: '#181440',
+                cornerRadius: 10,
+                cardShadow: true,
+                shadowIntensity: 45,
+                numberColor: '#6f699c',
+                bodyColor: '#c9c5dc',
+                accentColor: '#ffffff',
+                buttonTextColor: '#17143f',
+                buttonCornerRadius: 8,
+                buttonFontSize: 15,
+                dotColor: '#6f699c',
+                activeDotColor: '#f4ead9',
+                themePreset: 'custom',
+                languageCode: 'en',
+                ...accessibilityDefaults,
+            });
+
+            const slides = Array.isArray(config.slides) && config.slides.length > 0
+                ? config.slides
+                : defaultSlides;
+
+            // Preset palettes the author can pick as a shortcut. "Custom" (the default)
+            // leaves every individual color field as authored below — picking Dark or
+            // Light is a deliberate, explicit swap to a curated palette, not something
+            // that silently overrides an author's own color choices.
+            const themePresets = {
+                dark: {
+                    backgroundColor: '#181440',
+                    numberColor: '#6f699c',
+                    bodyColor: '#c9c5dc',
+                    accentColor: '#ffffff',
+                    buttonTextColor: '#17143f',
+                    dotColor: '#6f699c',
+                    activeDotColor: '#f4ead9',
+                },
+                light: {
+                    backgroundColor: '#ffffff',
+                    numberColor: '#8a8a8a',
+                    bodyColor: '#3a3a3a',
+                    accentColor: '#181440',
+                    buttonTextColor: '#ffffff',
+                    dotColor: '#d8d8d8',
+                    activeDotColor: '#181440',
+                },
+            };
+            const palette = themePresets[config.themePreset] || config;
+
+            // A small built-in dictionary for the 3 accessibility text fields. Only
+            // substitutes when a field is left at its English default AND Language
+            // code matches a supported base language — region variants (fr-CA,
+            // fr-FR, es-MX, es-ES...) all match their base language. Any author
+            // edit, in any language, always wins over the built-in translation.
+            const accessibilityTranslations = {
+                fr: {
+                    screenReaderLabel: 'Carrousel de {total} diapositives. Utilisez les boutons Précédent et Suivant, ou les points, pour naviguer.',
+                    slideAnnouncement: 'Diapositive {number} sur {total} : {heading}',
+                    dotAriaLabel: 'Aller à la diapositive {number}',
+                },
+                es: {
+                    screenReaderLabel: 'Carrusel de {total} diapositivas. Use los botones Anterior y Siguiente, o los puntos, para navegar.',
+                    slideAnnouncement: 'Diapositiva {number} de {total}: {heading}',
+                    dotAriaLabel: 'Ir a la diapositiva {number}',
+                },
+            };
+            const baseLanguage = (config.languageCode || '').trim().toLowerCase().split('-')[0];
+            const translation = accessibilityTranslations[baseLanguage];
+
+            function resolveAccessibilityText(fieldKey) {
+                const authored = config[fieldKey];
+                if (translation && (!authored || authored === accessibilityDefaults[fieldKey])) {
+                    return translation[fieldKey];
+                }
+                return authored || accessibilityDefaults[fieldKey];
+            }
+
+            // Screen readers should hear the slide's heading text, not its rich-text
+            // markup — strip any HTML tags before inserting it into an announcement.
+            function stripHtml(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html || '';
+                return tmp.textContent || tmp.innerText || '';
+            }
+
+            const cardShadow = document.getElementById('cardShadow');
+            const card = document.getElementById('card');
+            const track = document.getElementById('track');
+            const dotsWrapper = document.getElementById('dotsWrapper');
+            const dotsContainer = document.getElementById('dots');
+            const dotsCompact = document.getElementById('dotsCompact');
+            const navButtons = document.getElementById('navButtons');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const liveRegion = document.getElementById('liveRegion');
+
+            // Author-supplied BCP-47 language code (e.g. en, es, fr-CA) drives screen-reader
+            // pronunciation. Only set lang when an author has actually provided one — an
+            // empty/invalid lang attribute is worse than omitting it entirely.
+            if (config.languageCode) {
+                cardShadow.setAttribute('lang', config.languageCode);
+            }
+
+            // Names the widget as a whole for screen reader users landing on it —
+            // otherwise there's no way to know this is a multi-slide carousel before
+            // exploring its contents.
+            card.setAttribute('aria-roledescription', 'carousel');
+            card.setAttribute('aria-label', resolveAccessibilityText('screenReaderLabel').replace('{total}', slides.length));
+
+            // --- Card appearance ---
+            card.style.background = palette.backgroundColor;
+            card.style.borderRadius = `${config.cornerRadius}px`;
+            // The shadow wrapper needs the same corner radius so the shadow follows the card's shape.
+            cardShadow.style.borderRadius = `${config.cornerRadius}px`;
+
+            if (config.cardShadow) {
+                const t = Math.max(0, Math.min(100, config.shadowIntensity)) / 100;
+                const blur = Math.round(12 + t * 40);
+                const offsetY = Math.round(4 + t * 14);
+                const alpha = (0.15 + t * 0.35).toFixed(2);
+                cardShadow.style.boxShadow = `0 ${offsetY}px ${blur}px rgba(10, 8, 30, ${alpha})`;
+                // Mighty sizes the iframe to the content's offsetHeight, which does not
+                // account for box-shadow spread. Without room reserved here, a strong
+                // shadow gets hard-clipped at the iframe edge instead of fading out.
+                const topSidePadding = blur + 2;
+                const bottomPadding = blur + offsetY + 2;
+                document.body.style.padding = `${topSidePadding}px ${topSidePadding}px ${bottomPadding}px ${topSidePadding}px`;
+            } else {
+                cardShadow.style.boxShadow = 'none';
+                document.body.style.padding = '0';
+            }
+
+            // --- Layout: buttons left/right, dots on the opposite side ---
+            // Reordering the actual DOM nodes (not just CSS `order`) keeps keyboard
+            // Tab order in sync with the visual order the learner sees.
+            const controlsEl = navButtons.parentElement;
+            if (config.controlsPosition === 'right') {
+                controlsEl.appendChild(dotsWrapper);
+                controlsEl.appendChild(navButtons);
+            } else {
+                controlsEl.appendChild(navButtons);
+                controlsEl.appendChild(dotsWrapper);
+            }
+
+            // --- Labels ---
+            prevBtn.setAttribute('aria-label', config.prevLabel || 'Previous');
+            prevBtn.title = config.prevLabel || 'Previous';
+
+            // --- Slides ---
+            const count = slides.length;
+            track.style.width = `${count * 100}%`;
+
+            // Beyond this many slides, mobile switches from individual dots to
+            // a compact "X / N" counter (see .many-slides media query rules).
+            dotsWrapper.classList.toggle('many-slides', count > 6);
+
+            const viewed = new Set();
+            let index = 0;
+
+            // Heading and number sizes are fixed (24px / 23px) rather than author
+            // sliders now that Heading is rich text — richtext content carries its
+            // own formatting, so it doesn't get a separate global size control
+            // layered on top of it.
+            const showNumber = config.showSlideNumber !== false;
+            const numberFontSize = 23;
+            const numberColumnWidth = Math.round(numberFontSize * 1.05);
+            const bodyIndent = showNumber ? numberColumnWidth + 10 : 0; // + the slide-top gap
+
+            // Set as CSS custom properties (inherited by all slides) rather than
+            // inline styles, so the responsive media query above can scale them
+            // down on narrow screens instead of being overridden by inline rules.
+            card.style.setProperty('--number-col-width', `${numberColumnWidth}px`);
+            card.style.setProperty('--body-indent', `${bodyIndent}px`);
+            card.style.setProperty('--button-font-size', `${config.buttonFontSize}px`);
+
+            slides.forEach((slide, slideIndex) => {
+                const slideEl = document.createElement('div');
+                slideEl.className = 'slide';
+                slideEl.style.width = `${100 / count}%`;
+
+                const topRow = document.createElement('div');
+                topRow.className = 'slide-top';
+
+                const numberEl = document.createElement('div');
+                numberEl.className = 'slide-number';
+                numberEl.style.color = palette.numberColor;
+
+                // Heading is rich text now: render as-is via innerHTML (never overwrite
+                // with a forced inline color, since that would stomp on whatever color
+                // the author explicitly chose in the richtext editor for this slide).
+                const headingEl = document.createElement('h2');
+                headingEl.className = 'slide-heading';
+                headingEl.innerHTML = slide.heading || '';
+                headingEl.setAttribute('data-form-key', `slides.${slideIndex}.heading`);
+
+                const bodyEl = document.createElement('div');
+                bodyEl.className = 'slide-body';
+                bodyEl.style.color = palette.bodyColor;
+                bodyEl.innerHTML = slide.body || '';
+                bodyEl.setAttribute('data-form-key', `slides.${slideIndex}.body`);
+
+                if (showNumber) {
+                    topRow.appendChild(numberEl);
+                }
+                topRow.appendChild(headingEl);
+                slideEl.appendChild(topRow);
+                slideEl.appendChild(bodyEl);
+                track.appendChild(slideEl);
+            });
+
+            const numberEls = track.querySelectorAll('.slide-number');
+            numberEls.forEach((el, i) => {
+                el.textContent = String(i + 1);
+            });
+
+            const dotEls = [];
+            const dotAriaLabelTemplate = resolveAccessibilityText('dotAriaLabel');
+            slides.forEach((_, i) => {
+                const dot = document.createElement('button');
+                dot.className = 'dot';
+                dot.setAttribute('aria-label', dotAriaLabelTemplate.replace('{number}', i + 1));
+                dot.addEventListener('click', () => goTo(i));
+                const dotFill = document.createElement('span');
+                dotFill.className = 'dot-fill';
+                dot.appendChild(dotFill);
+                dotsContainer.appendChild(dot);
+                dotEls.push(dot);
+            });
+
+            [prevBtn, nextBtn].forEach((btn) => {
+                btn.style.background = palette.accentColor;
+                btn.style.color = palette.buttonTextColor;
+                btn.style.borderRadius = `${config.buttonCornerRadius}px`;
+            });
+
+            // Without an explicit color, this inherits the browser default
+            // (usually black) and disappears against a dark card background.
+            dotsCompact.style.color = palette.activeDotColor;
+
+            function checkComplete() {
+                if (viewed.size === count) {
+                    sdk.markAsComplete();
+                }
+            }
+
+            let hasRenderedOnce = false;
+            const slideAnnouncementTemplate = resolveAccessibilityText('slideAnnouncement');
+
+            function render() {
+                track.style.transform = `translateX(-${index * (100 / count)}%)`;
+                prevBtn.disabled = index === 0;
+
+                const isLast = index === count - 1;
+                nextBtn.textContent = isLast ? (config.startOverLabel || 'Start over') : (config.nextLabel || 'Next');
+                // Buttons must never carry data-form-key: inline editing makes the
+                // element contenteditable, which swallows the click that should
+                // trigger navigation. The label stays author-editable via the
+                // Labels panel fields (prevLabel/nextLabel/startOverLabel) instead.
+
+                dotEls.forEach((dot, i) => {
+                    const isActive = i === index;
+                    dot.classList.toggle('active', isActive);
+                    dot.querySelector('.dot-fill').style.backgroundColor = isActive ? palette.activeDotColor : palette.dotColor;
+                    dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+                });
+
+                // Numerals only, so no author translation is needed here.
+                dotsCompact.textContent = `${index + 1} / ${count}`;
+
+                // Skip the announcement on the very first render (page load) — only
+                // announce actual navigation, not the initial state.
+                if (hasRenderedOnce) {
+                    liveRegion.textContent = slideAnnouncementTemplate
+                        .replace('{number}', index + 1)
+                        .replace('{total}', count)
+                        .replace('{heading}', stripHtml(slides[index].heading));
+                }
+                hasRenderedOnce = true;
+
+                viewed.add(index);
+                checkComplete();
+            }
+
+            function goTo(newIndex) {
+                index = Math.max(0, Math.min(count - 1, newIndex));
+                render();
+            }
+
+            prevBtn.addEventListener('click', () => goTo(index - 1));
+            nextBtn.addEventListener('click', () => {
+                if (index === count - 1) {
+                    goTo(0);
+                } else {
+                    goTo(index + 1);
+                }
+            });
+
+            card.setAttribute('tabindex', '0');
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    nextBtn.click();
+                } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    goTo(index - 1);
+                }
+            });
+
+            render();
+        });
+    </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expandable Bullet Points</title>
+    
+    <style>
+        :root {
+            --primary: #192E50;
+            --focus: #08B2D5;
+            --reveal-bg: #F5F9F8;
+            --host-font-family: inherit;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body,
+        button,
+        .item,
+        .label,
+        .feedback {
+            font-family: var(--host-font-family, inherit);
+        }
+
+        /* Rich-text descendants inherit by default, but explicit RTE formatting wins. */
+        .label *,
+        .feedback * {
+            font-family: inherit;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+        }
+
+        body {
+            color: #1f1f1f;
+            line-height: 1.6;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .item {
+            margin: 0 0 2rem;
+        }
+
+        .item:last-child {
+            margin-bottom: 0;
+        }
+
+        .reveal-button {
+            display: flex;
+            width: 100%;
+            gap: 1rem;
+            align-items: flex-start;
+            border: 0;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .feedback-icon {
+            display: block;
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            margin: 0 0 0.75rem;
+        }
+
+        .check {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            background: #fff;
+            position: relative;
+            margin-top: 0.25rem;
+        }
+
+        .reveal-button[aria-expanded="true"] .check,
+        .item.visited .check {
+            background: var(--primary);
+        }
+
+        .reveal-button[aria-expanded="true"] .check::after,
+        .item.visited .check::after {
+            content: "✓";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -54%);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        .reveal-button:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+
+        .label {
+            line-height: 1.6;
+        }
+
+        .label > :first-child {
+            margin-top: 0;
+        }
+
+        .label > :last-child {
+            margin-bottom: 0;
+        }
+
+        .item.visited .label {
+            color: var(--primary);
+        }
+
+        .feedback {
+            margin: 1rem 0 0 3rem;
+            padding: 1.125rem;
+            background: var(--reveal-bg);
+            line-height: 1.6;
+            border-left: 5px solid var(--primary);
+            border-right: 5px solid var(--primary);
+            border-radius: 12px;
+            width: calc(100% - 3rem);
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.08),
+                0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .feedback[hidden] {
+            display: none;
+        }
+
+        .feedback > :first-child {
+            margin-top: 0;
+        }
+
+        .feedback > :last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 600px) {
+            .feedback {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+    <main class="wrapper" id="bulletList" aria-label="Expandable bullet points"></main>
+
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+
+        const defaultState = {
+            items: [
+                { title: 'Bullet point 1', information: '<p>Bullet point 1 information.</p>' },
+                { title: 'Bullet point 2', information: '<p>Bullet point 2 information.</p>' },
+                { title: 'Bullet point 3', information: '<p>Bullet point 3 information.</p>' },
+                { title: 'Bullet point 4', information: '<p>Bullet point 4 information.</p>' },
+                { title: 'Bullet point 5', information: '<p>Bullet point 5 information.</p>' }
+            ],
+            revealMode: 'multiple',
+            primaryColor: '#192E50',
+            focusColor: '#08B2D5',
+            revealBackground: '#F5F9F8'
+        };
+
+        const visited = new Set();
+
+        function applyTheme(state) {
+            document.documentElement.style.setProperty('--primary', state.primaryColor || defaultState.primaryColor);
+            document.documentElement.style.setProperty('--focus', state.focusColor || defaultState.focusColor);
+            document.documentElement.style.setProperty('--reveal-bg', state.revealBackground || defaultState.revealBackground);
+        }
+
+        function normalizeItems(items) {
+            return Array.isArray(items) && items.length ? items : defaultState.items;
+        }
+
+        function setRichText(element, html) {
+            element.innerHTML = html || '';
+        }
+
+        function checkCompletion(totalItems) {
+            if (totalItems > 0 && visited.size >= totalItems) {
+                sdk.markAsComplete();
+            }
+        }
+
+        function toggleItem(button, panel, item, totalItems, revealMode) {
+            const isOpen = button.getAttribute('aria-expanded') === 'true';
+            const nextOpen = !isOpen;
+
+            if (nextOpen && revealMode === 'single') {
+                document.querySelectorAll('.reveal-button[aria-expanded="true"]').forEach((openButton) => {
+                    if (openButton === button) return;
+                    openButton.setAttribute('aria-expanded', 'false');
+                    const controlledId = openButton.getAttribute('aria-controls');
+                    const openPanel = controlledId ? document.getElementById(controlledId) : null;
+                    if (openPanel) openPanel.hidden = true;
+                });
+            }
+
+            button.setAttribute('aria-expanded', String(nextOpen));
+            panel.hidden = !nextOpen;
+
+            if (nextOpen) {
+                item.classList.add('visited');
+                visited.add(item.dataset.itemId);
+                checkCompletion(totalItems);
+            }
+        }
+
+        function render(state) {
+            const items = normalizeItems(state.items);
+            const list = document.getElementById('bulletList');
+            list.replaceChildren();
+
+            applyTheme(state);
+
+            items.forEach((entry, index) => {
+                const item = document.createElement('section');
+                item.className = 'item';
+                item.dataset.itemId = entry.$id || String(index);
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'reveal-button';
+                button.id = `bullet-button-${index}`;
+                button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-controls', `bullet-panel-${index}`);
+
+                const check = document.createElement('span');
+                check.className = 'check';
+                check.setAttribute('aria-hidden', 'true');
+
+                const iconUrl = entry.icon && typeof entry.icon === 'object' ? entry.icon.url : '';
+
+                const label = document.createElement('span');
+                label.className = 'label';
+                label.dataset.formKey = `items.${index}.title`;
+                setRichText(label, entry.title || `<p>Bullet point ${index + 1}</p>`);
+
+                button.append(check, label);
+
+                const panel = document.createElement('div');
+                panel.className = 'feedback';
+                panel.id = `bullet-panel-${index}`;
+                panel.setAttribute('role', 'region');
+                panel.setAttribute('aria-labelledby', button.id);
+                panel.dataset.formKey = `items.${index}.information`;
+                panel.hidden = true;
+                if (entry.cardColor) {
+                    panel.style.background = entry.cardColor;
+                }
+
+                if (iconUrl) {
+                    const icon = document.createElement('img');
+                    icon.className = 'feedback-icon';
+                    icon.src = iconUrl;
+                    icon.alt = '';
+                    icon.setAttribute('aria-hidden', 'true');
+                    panel.append(icon);
+                }
+
+                const information = document.createElement('div');
+                information.className = 'feedback-content';
+                information.dataset.formKey = `items.${index}.information`;
+                setRichText(information, entry.information || '');
+                panel.removeAttribute('data-form-key');
+                panel.append(information);
+
+                button.addEventListener('click', () => {
+                    toggleItem(button, panel, item, items.length, state.revealMode || defaultState.revealMode);
+                });
+
+                item.append(button, panel);
+                list.append(item);
+            });
+
+            if (!items.length) {
+                sdk.markAsComplete();
+            }
+        }
+
+        function applyFontFamily(fontFamily) {
+            if (!fontFamily) return;
+            const family = String(fontFamily).trim();
+            if (!family || /^(inherit|initial|unset|serif|sans-serif|monospace)$/i.test(family)) return;
+
+            // Set only the inherited base family. Do not write inline !important styles
+            // onto rich-text descendants: explicit author formatting must be allowed to win.
+            document.documentElement.style.setProperty('--host-font-family', family);
+            document.body.style.fontFamily = family;
+        }
+
+        function requestHostFont() {
+            if (typeof sdk.runOnHost !== 'function') return;
+
+            sdk.runOnHost({
+                code: () => {
+                    const generic = /^(serif|sans-serif|monospace|system-ui|ui-serif|ui-sans-serif)$/i;
+                    const candidates = [];
+                    const addCandidate = (element) => {
+                        if (!element) return;
+                        const family = getComputedStyle(element).fontFamily;
+                        if (family && !generic.test(family.trim())) candidates.push(family.trim());
+                    };
+
+                    const selectors = [
+                        '.blocks-lesson .block-text p',
+                        '.blocks-lesson .block-text',
+                        '.blocks-lesson p',
+                        '[class*="block-text"] p',
+                        '[class*="block-text"]',
+                        '.lesson-content p',
+                        'main p'
+                    ];
+                    for (const selector of selectors) {
+                        document.querySelectorAll(selector).forEach(addCandidate);
+                    }
+
+                    if (candidates.length) {
+                        const counts = candidates.reduce((map, family) => {
+                            map[family] = (map[family] || 0) + 1;
+                            return map;
+                        }, {});
+                        return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+                    }
+
+                    for (const element of [document.querySelector('main'), document.body, document.documentElement]) {
+                        if (!element) continue;
+                        const family = getComputedStyle(element).fontFamily;
+                        if (family && !generic.test(family.trim())) return family.trim();
+                    }
+                    return '';
+                },
+                callback: (hostFontFamily) => applyFontFamily(hostFontFamily)
+            });
+        }
+
+        sdk.onSdkReady(async () => {
+            const state = await sdk.state.getState(defaultState, 2000);
+            render({ ...defaultState, ...state });
+
+            // Apply after dynamic content exists, then retry while Rise webfonts finish loading.
+            requestHostFont();
+            setTimeout(requestHostFont, 300);
+            setTimeout(requestHostFont, 1000);
+        });
+    </script>
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

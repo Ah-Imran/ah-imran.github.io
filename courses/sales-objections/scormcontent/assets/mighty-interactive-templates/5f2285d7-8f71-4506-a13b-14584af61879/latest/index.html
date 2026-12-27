@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo with floating card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ink: #3a0f2e;
+            --card-bg: #ffc9de;
+            --inset: 32px;
+            --pad: 36px;
+            --w: 42%;
+            --x: 0.03;
+            --ratio: 16 / 9;
+            --focus: center;
+        }
+
+        html, body { background: transparent; }
+
+        .stage {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            aspect-ratio: var(--ratio);
+            padding: var(--inset);
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: var(--focus);
+            z-index: -1;
+        }
+
+        .photo-placeholder {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(120% 90% at 80% 20%, #f4b860 0%, transparent 55%),
+                linear-gradient(135deg, #3f8f8a 0%, #1f5c5e 55%, #123a3f 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 14px 18px;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 13px;
+            letter-spacing: 0.02em;
+        }
+
+        .spacer { flex-basis: 0; flex-shrink: 1; min-height: 0; }
+
+        .card-wrap {
+            --w-eff: max(var(--w), min(300px, 100%));
+            position: relative;
+            flex: none;
+            width: var(--w-eff);
+            margin-left: calc((100% - var(--w-eff)) * var(--x));
+        }
+
+        .card-wrap.has-shadow {
+            filter: drop-shadow(0 18px 30px rgba(20, 12, 6, 0.28)) drop-shadow(0 3px 6px rgba(20, 12, 6, 0.18));
+        }
+
+        .card {
+            background: var(--card-bg);
+            color: var(--ink);
+            padding: var(--pad);
+        }
+
+        .card.notched {
+            --n: 14px;
+            clip-path: polygon(
+                var(--n) 0, calc(100% - var(--n)) 0, 100% var(--n),
+                100% calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%,
+                0 calc(100% - var(--n)), 0 var(--n)
+            );
+        }
+
+        .card.rounded { border-radius: var(--radius, 16px); }
+
+        .card-heading {
+            font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+            font-weight: 400;
+            font-size: clamp(28px, 4.4vw, 54px);
+            line-height: 1.04;
+            letter-spacing: -0.015em;
+            font-variation-settings: 'opsz' 96;
+        }
+
+        .card-heading p { margin: 0; }
+        .card-heading em, .card-heading i { font-style: italic; }
+
+        .card-body {
+            margin-top: 0.9em;
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        .card-body p, .card-footnote p { margin: 0; }
+        .card-body p + p { margin-top: 0.7em; }
+
+        .card-footnote {
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+            opacity: 0.72;
+        }
+
+        .card-footnote a, .card-body a { color: inherit; }
+
+        [hidden] { display: none !important; }
+
+        @media (max-width: 560px) {
+            .stage { --inset: 16px !important; }
+            .card-wrap { --w-eff: 100%; margin-left: 0; }
+            .card { --pad: 24px !important; }
+            .card-heading { font-size: clamp(26px, 8vw, 36px); }
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+    <div class="stage" id="stage">
+        <img class="photo" id="photo" alt="" hidden="">
+        <div class="photo-placeholder" id="placeholder" aria-hidden="true">Add a photo in Content → Photo</div>
+
+        <div class="spacer" id="spacerTop"></div>
+        <div class="card-wrap" id="cardWrap">
+            <div class="card" id="card">
+                <div class="card-heading" id="heading" role="heading" aria-level="2" data-form-key="heading"></div>
+                <div class="card-body" id="body" data-form-key="body"></div>
+                <div class="card-footnote" id="footnote" data-form-key="footnote"></div>
+            </div>
+        </div>
+        <div class="spacer" id="spacerBottom"></div>
+    </div>
+
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+
+        const DEFAULTS = {
+            photo: null,
+            photoAlt: '',
+            heading: '<p>Learn things. <em>Mostly</em> on purpose.</p>',
+            body: '<p>Bite-sized lessons for anyone who has watched 40 minutes of compliance video on mute and still aced the quiz. This time, it might actually stick.</p>',
+            footnote: '<p>Estimated time: 8 minutes, or one lukewarm coffee.</p>',
+            cardX: 3,
+            cardY: 88,
+            cardWidth: 42,
+            cardPadding: 36,
+            blockShape: '16 / 9',
+            photoFocus: 'center',
+            edgeInset: 32,
+            cardColor: '#ffc9de',
+            cardOpacity: 0,
+            cornerStyle: 'notched',
+            notchSize: 14,
+            cornerRadius: 16,
+            showShadow: false,
+            headingCase: 'none',
+            bodyCase: 'none',
+        };
+
+        const num = (v, fallback) => (typeof v === 'number' && !Number.isNaN(v) ? v : fallback);
+        const str = (v, fallback) => (typeof v === 'string' && v.trim() !== '' ? v : fallback);
+
+        function hexToRgba(hex, alpha) {
+            const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');
+            if (!m) return hex;
+            let h = m[1];
+            if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+            const n = parseInt(h, 16);
+            return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+        }
+
+        function render(s) {
+            const $ = (id) => document.getElementById(id);
+            const stage = $('stage');
+            const card = $('card');
+            const wrap = $('cardWrap');
+
+            // Photo
+            const photoUrl = s.photo && s.photo.url;
+            $('photo').hidden = !photoUrl;
+            $('placeholder').hidden = !!photoUrl;
+            if (photoUrl) {
+                $('photo').src = photoUrl;
+                $('photo').alt = s.photoAlt || '';
+            }
+
+            // Layout
+            stage.style.setProperty('--ratio', str(s.blockShape, DEFAULTS.blockShape));
+            stage.style.setProperty('--focus', str(s.photoFocus, 'center'));
+            stage.style.setProperty('--inset', `${num(s.edgeInset, DEFAULTS.edgeInset)}px`);
+
+            const x = Math.min(100, Math.max(0, num(s.cardX, DEFAULTS.cardX)));
+            const y = Math.min(100, Math.max(0, num(s.cardY, DEFAULTS.cardY)));
+            wrap.style.setProperty('--x', x / 100);
+            wrap.style.setProperty('--w', `${num(s.cardWidth, DEFAULTS.cardWidth)}%`);
+            $('spacerTop').style.flexGrow = y;
+            $('spacerBottom').style.flexGrow = 100 - y;
+
+            // Card look
+            const cardColor = str(s.cardColor, DEFAULTS.cardColor);
+            const seeThrough = Math.min(40, Math.max(0, num(s.cardOpacity, 0)));
+            card.style.setProperty('--card-bg', hexToRgba(cardColor, 1 - seeThrough / 100));
+            card.style.setProperty('--pad', `${num(s.cardPadding, DEFAULTS.cardPadding)}px`);
+
+            const corner = str(s.cornerStyle, 'notched');
+            card.classList.toggle('notched', corner === 'notched');
+            card.classList.toggle('rounded', corner === 'rounded');
+            card.style.setProperty('--n', `${num(s.notchSize, DEFAULTS.notchSize)}px`);
+            card.style.setProperty('--radius', `${num(s.cornerRadius, DEFAULTS.cornerRadius)}px`);
+            wrap.classList.toggle('has-shadow', !!s.showShadow);
+
+            // Text
+            const heading = $('heading');
+            heading.innerHTML = s.heading || '';
+            heading.style.textTransform = str(s.headingCase, 'none');
+            heading.hidden = !s.heading;
+
+            const body = $('body');
+            body.innerHTML = s.body || '';
+            body.style.textTransform = str(s.bodyCase, 'none');
+            body.hidden = !s.body;
+
+            const footnote = $('footnote');
+            footnote.innerHTML = s.footnote || '';
+            footnote.hidden = !s.footnote;
+        }
+
+        sdk.onSdkReady(async () => {
+            sdk.registerTracking({
+                completion: { description: 'Completes as soon as the block loads' },
+            });
+
+            const state = await sdk.state.getState(DEFAULTS);
+            render(state);
+            sdk.markAsComplete();
+        });
+    </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

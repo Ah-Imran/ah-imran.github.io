@@ -1,0 +1,88 @@
+{
+    "version": 1,
+    "name": "Typewriter Text Effect",
+    "formElements": [
+        {
+            "type": "panel",
+            "headerTitle": "Phrases",
+            "formElements": [
+                {
+                    "type": "collection-manager",
+                    "formKey": "phrases",
+                    "itemSingularLabel": "Phrase",
+                    "itemPluralLabel": "Phrases",
+                    "itemEditorFormElements": [
+                        {
+                            "type": "message",
+                            "message": "Tip: use [[mistaek|mistake]] in plain text to make the typewriter type an attempt, erase it, then type the next. Separate each attempt with |, the last entry is the final correct version.",
+                            "appearance": "info"
+                        },
+                        {
+                            "type": "richtext-input",
+                            "formKey": "text",
+                            "label": "Text",
+                            "inputMinHeight": "80px"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Animation",
+            "formElements": [
+                {
+                    "type": "selector-input",
+                    "formKey": "typingSpeed",
+                    "label": "Typing speed",
+                    "helperText": "Controls how fast characters appear",
+                    "options": [
+                        { "label": "Slow",   "value": "slow"   },
+                        { "label": "Medium", "value": "medium" },
+                        { "label": "Fast",   "value": "fast"   }
+                    ]
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "pauseBetweenPhrases",
+                    "label": "Pause between phrases",
+                    "minValue": 0.5,
+                    "maxValue": 10,
+                    "stepSize": 0.5,
+                    "maxFractionDigits": 1,
+                    "helperText": "How long to pause after each phrase finishes typing (seconds)"
+                },
+                {
+                    "type": "toggle-input",
+                    "formKey": "loop",
+                    "label": "Loop phrases",
+                    "helperText": "When on, phrases cycle continuously; when off, the animation stops after the last phrase"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Appearance",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "color-input",
+                    "formKey": "backgroundColor",
+                    "label": "Background color",
+                    "helperText": "Fill color behind the text area. Leave empty for transparent.",
+                    "isClearColorAvailable": true
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "borderRadius",
+                    "label": "Corner radius",
+                    "minValue": 0,
+                    "maxValue": 48,
+                    "stepSize": 1,
+                    "helperText": "Rounds the corners of the background area (px)"
+                }
+            ]
+        }
+    ]
+}

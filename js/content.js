@@ -59,7 +59,7 @@ window.CONTENT = {
   /* YOUR REAL PROJECTS. Copy one block for each project. "cat" must be a title from the list above.
      about: one or two sentences for the card. more: extra text for the details window (optional).
      computer and phone: screenshots for the cover. Or use image: "assets/my-project.jpg" for one picture.
-     points, screens, facts, tools and link are optional. */
+     points, screens and link are optional. link: where the course opens from the "Preview Course" button. */
   projects: [
     { title: "Effective Techniques for Handling Sales Objections", cat: "Corporate & Workplace Training",
       about: "A four-lesson Rise 360 course that helps sales teams listen to objections, respond with confidence, and keep the conversation moving.",
@@ -71,8 +71,7 @@ window.CONTENT = {
         { src: "assets/projects/sales-objections/sorting.webp", text: "Sorting activity" },
         { src: "assets/projects/sales-objections/cards.webp", text: "Flip cards" }
       ],
-      facts: ["Four lessons", "two captioned videos", "SCORM 1.2 package"],
-      tools: ["Articulate Rise 360", "Mighty"],
+      link: "https://ah-imran.github.io/courses/sales-objections/",
       computer: "assets/projects/sales-objections/computer.webp", phone: "assets/projects/sales-objections/phone.webp", tone: "ice" }
   ],
 

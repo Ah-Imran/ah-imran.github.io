@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "name": "Click-to-Reveal Cards",
+  "formElements": [
+    {
+      "type": "richtext-input",
+      "formKey": "sectionTitle",
+      "label": "Title",
+      "labelPosition": "top",
+      "inputMinHeight": "44px"
+    },
+    {
+      "type": "richtext-input",
+      "formKey": "sectionSubtitle",
+      "label": "Subtitle",
+      "labelPosition": "top",
+      "inputMinHeight": "64px"
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Cards",
+      "formElements": [
+        {
+          "type": "collection-manager",
+          "formKey": "cards",
+          "itemSingularLabel": "Card",
+          "itemPluralLabel": " ",
+          "itemTitleProperty": "title",
+          "itemEditorFormElements": [
+            {
+              "type": "asset-input",
+              "formKey": "image",
+              "accept": "image/*",
+              "label": "Image",
+              "helperText": "Portrait 4:5 — recommended 800×1000px. Falls back to a numbered placeholder."
+            },
+            {
+              "type": "text-input",
+              "formKey": "title",
+              "label": "Title",
+              "labelPosition": "top"
+            },
+            {
+              "type": "textarea-input",
+              "formKey": "short",
+              "label": "Hover description",
+              "labelPosition": "top",
+              "rows": 2,
+              "helperText": "Short text shown on the flipped (hover) card."
+            },
+            {
+              "type": "panel",
+              "headerTitle": "Detail view",
+              "formElements": [
+                {
+                  "type": "text-input",
+                  "formKey": "lead",
+                  "label": "Subtitle",
+                  "labelPosition": "top"
+                },
+                {
+                  "type": "richtext-input",
+                  "formKey": "body",
+                  "label": "Content",
+                  "labelPosition": "top",
+                  "inputMinHeight": "160px"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Labels",
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "readMoreLabel",
+          "label": "\"Read more\" button (card back)",
+          "labelPosition": "top"
+        },
+        {
+          "type": "text-input",
+          "formKey": "nextLabel",
+          "label": "\"Next\" button (detail view)",
+          "labelPosition": "top"
+        },
+        {
+          "type": "text-input",
+          "formKey": "closeLabel",
+          "label": "Close button (screen-reader label)",
+          "labelPosition": "top",
+          "helperText": "Not visible on screen; read by screen readers only."
+        },
+        {
+          "type": "text-input",
+          "formKey": "emptyStateLabel",
+          "label": "Empty state message",
+          "labelPosition": "top",
+          "helperText": "Shown only when no cards have been added yet."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Appearance",
+      "formElements": [
+        {
+          "type": "color-input",
+          "formKey": "bgColor",
+          "label": "Background color",
+          "labelPosition": "top",
+          "isClearColorAvailable": true,
+          "helperText": "Clear this to make the background transparent."
+        },
+        {
+          "type": "color-input",
+          "formKey": "cardColor",
+          "label": "Card color",
+          "labelPosition": "top",
+          "isClearColorAvailable": true
+        },
+        {
+          "type": "color-input",
+          "formKey": "highlightColor",
+          "label": "Highlight color",
+          "labelPosition": "top",
+          "isClearColorAvailable": true,
+          "helperText": "The accent shown on the flipped card, the Next button, and behind detail titles."
+        }
+      ]
+    }
+  ]
+}

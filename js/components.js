@@ -10,7 +10,7 @@ window.UI = (() => {
     project: (p, i) => `<button class="work" type="button" data-i="${i}" style="view-transition-name:p${i}">${cover(p)}<strong>${esc(p.title)}</strong><span class="kind">${esc(p.about)}</span><span class="see">View Project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`,
     projectDetail(p) {
       const list = (title, items) => items?.length ? `<h4>${title}</h4><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
-      return `${cover(p)}<div class="detail"><h3 id="dlg-title">${esc(p.title)}</h3><p>${esc(p.more || p.about)}</p>${list("What Learners Do", p.points)}${p.screens?.length ? `<div class="screens">${p.screens.map(s => `<figure><img src="${esc(s.src)}" alt="" loading="lazy"><span>${esc(s.text)}</span></figure>`).join("")}</div>` : ""}${p.facts?.length ? `<h4>What’s Included</h4><p>${esc(p.facts.join(", "))}</p>` : ""}${p.tools?.length ? `<h4>Tools Used</h4><p>${esc(p.tools.join(", "))}</p>` : ""}${p.link ? `<a class="btn" href="${esc(p.link)}">Open preview</a>` : ""}</div>`;
+      return `${cover(p)}<div class="detail"><h3 id="dlg-title">${esc(p.title)}</h3><p>${esc(p.more || p.about)}</p>${list("What Learners Do", p.points)}${p.screens?.length ? `<div class="screens">${p.screens.map(s => `<figure><img src="${esc(s.src)}" alt="" loading="lazy"><span>${esc(s.text)}</span></figure>`).join("")}</div>` : ""}</div>`;
     },
     category: c => `<article class="work">${cover(c)}<h3>${esc(c.title)}</h3><p>${esc(c.about)}</p></article>`,
     role: r => `<li><span>${esc(r.dates)}</span><div><h3>${esc(r.title)}</h3><p class="place">${esc(r.place)}</p><p>${esc(r.about)}</p></div></li>`,

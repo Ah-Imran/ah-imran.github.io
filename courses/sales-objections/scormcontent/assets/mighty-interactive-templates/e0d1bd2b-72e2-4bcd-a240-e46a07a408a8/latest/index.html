@@ -1,0 +1,816 @@
+<!DOCTYPE html><html lang="en" data-form-key="lang"><head>
+<meta charset="UTF-8">
+<style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reveal Tabs</title>
+
+<style>
+  :root {
+    --rt-ink: #1f2430;
+    --rt-muted: #5b6472;
+    --rt-radius: 12px;
+    --font-heading: inherit;
+    --font-body: inherit;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--rt-ink);
+    background: transparent;
+  }
+
+  .rt-root {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 0;
+  }
+
+  .rt-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .rt-header {
+    margin-bottom: 20px;
+  }
+
+  .rt-title {
+    font-size: 24px;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    margin: 0 0 4px;
+  }
+
+  .rt-eyebrow {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #000000;
+    margin: 0 0 6px;
+  }
+
+  .rt-instruction {
+    font-size: 18px;
+    color: var(--rt-muted);
+    margin: 0 0 20px;
+    line-height: 1.5;
+  }
+
+  .rt-title p,
+  .rt-eyebrow p,
+  .rt-instruction p,
+  .rt-tab p,
+  .rt-modal-header p {
+    margin: 0;
+  }
+
+  .rt-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .rt-tab {
+    position: relative;
+    border: none;
+    border-radius: var(--rt-radius);
+    padding: 18px 20px;
+    color: #fff;
+    font-size: 18px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: transform 0.35s ease, opacity 0.35s ease, filter 0.2s ease, clip-path 0.45s ease;
+    will-change: transform, opacity;
+  }
+
+  .rt-tab:focus-visible {
+    outline: 3px solid #1f2430;
+    outline-offset: 2px;
+  }
+
+  .rt-tab.rt-anim-in {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+
+  .rt-tab[data-anim="left"] { transform: translateX(-100%); }
+  .rt-tab[data-anim="left"].rt-anim-in { transform: translateX(0); }
+
+  .rt-tab[data-anim="right"] { transform: translateX(100%); }
+  .rt-tab[data-anim="right"].rt-anim-in { transform: translateX(0); }
+
+  .rt-tab[data-anim="top"] { transform: translateY(-100%); }
+  .rt-tab[data-anim="top"].rt-anim-in { transform: translateY(0); }
+
+  .rt-tab[data-anim="fade"] { transform: scale(0.95); }
+  .rt-tab[data-anim="fade"].rt-anim-in { transform: scale(1); }
+
+  .rt-tab[data-anim="wipe"] {
+    transform: none;
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  .rt-tab[data-anim="wipe"].rt-anim-in {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .rt-tab[data-anim="none"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Visited indicator styles */
+  .rt-tab[data-indicator="darken"].rt-visited {
+    filter: brightness(0.82) saturate(0.75);
+  }
+
+  .rt-tab[data-indicator="opacity"].rt-visited {
+    opacity: 0.65 !important;
+  }
+
+  .rt-tab[data-indicator="outline"].rt-visited {
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,0.9);
+  }
+
+  .rt-edge-stripe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: rgba(255,255,255,0.4);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .rt-tab.rt-visited[data-indicator="leftStripe"] .rt-edge-stripe {
+    opacity: 1;
+  }
+
+  .rt-check,
+  .rt-badge,
+  .rt-icon-swap,
+  .rt-corner-check {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 20px;
+    height: 20px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rt-tab[data-indicator="checkmark"] .rt-check,
+  .rt-tab[data-indicator="badge"] .rt-badge,
+  .rt-tab[data-indicator="iconSwap"] .rt-icon-swap,
+  .rt-tab[data-indicator="cornerCheck"] .rt-corner-check {
+    display: flex;
+  }
+
+  .rt-corner-check {
+    top: -9px;
+    right: -9px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid rgba(0,0,0,0.08);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .rt-tab.rt-visited[data-indicator="cornerCheck"] .rt-corner-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .rt-corner-check::after {
+    content: "✓";
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: #2ba86b;
+    line-height: 1;
+  }
+
+  .rt-tab[data-indicator="badge"] .rt-badge {
+    width: 10px;
+    height: 10px;
+    top: 12px;
+    right: 14px;
+  }
+
+  .rt-tab.rt-visited[data-indicator="checkmark"] .rt-check::after {
+    content: "✓";
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .rt-tab[data-indicator="badge"] .rt-badge::after {
+    content: "";
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    display: block;
+  }
+  .rt-tab.rt-visited[data-indicator="badge"] .rt-badge::after {
+    background: #fff;
+  }
+
+  .rt-tab[data-indicator="iconSwap"] .rt-icon-swap::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.7);
+    display: block;
+  }
+  .rt-tab.rt-visited[data-indicator="iconSwap"] .rt-icon-swap::after {
+    background: #fff;
+    border-color: #fff;
+  }
+
+  /* Modal */
+  .rt-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 22, 30, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    perspective: 1000px;
+  }
+
+  .rt-overlay.rt-open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .rt-overlay[data-modal-size="full"] {
+    padding: 0;
+  }
+
+  .rt-overlay[data-modal-size="full"] .rt-modal {
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .rt-modal {
+    background: #fff;
+    border-radius: var(--rt-radius);
+    max-width: 640px;
+    width: 100%;
+    max-height: min(80vh, 640px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .rt-overlay.rt-open .rt-modal {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  @keyframes rtBounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.1); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .rt-modal[data-modal-anim="rollTop"] {
+    transform: rotateX(90deg);
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="rollTop"] {
+    transform: rotateX(0deg);
+  }
+
+  .rt-modal[data-modal-anim="rollLeft"] {
+    transform: rotateY(90deg);
+    transform-origin: left center;
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="rollLeft"] {
+    transform: rotateY(0deg);
+  }
+
+  .rt-modal[data-modal-anim="spring"] {
+    transform: scale(0);
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="spring"] {
+    transform: scale(1);
+  }
+
+  .rt-modal[data-modal-anim="zoomRotate"] {
+    transform: scale(0) rotate(45deg);
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="zoomRotate"] {
+    transform: scale(1) rotate(0deg);
+  }
+
+  .rt-modal[data-modal-anim="perspective3d"] {
+    transform: translateZ(-300px) rotateX(30deg);
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="perspective3d"] {
+    transform: translateZ(0) rotateX(0deg);
+  }
+
+  .rt-modal[data-modal-anim="origami"] {
+    transform: rotate(-90deg) scale(0.3) skewX(20deg);
+    transform-origin: top left;
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="origami"] {
+    transform: rotate(0deg) scale(1) skewX(0deg);
+  }
+
+  .rt-modal[data-modal-anim="bounce"] {
+    transform: scale(0.3);
+    opacity: 0;
+    transition: none;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="bounce"] {
+    animation: rtBounceIn 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+  }
+
+  .rt-modal[data-modal-anim="diagonal"] {
+    transform: translate3d(-200%, -200%, 0) rotate(-45deg);
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="diagonal"] {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  .rt-modal[data-modal-anim="convex"] {
+    transform: scale(0.3) rotateX(20deg) rotateY(20deg);
+    border-radius: 50%;
+    opacity: 0;
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="convex"] {
+    transform: scale(1) rotateX(0deg) rotateY(0deg);
+    border-radius: var(--rt-radius);
+    opacity: 1;
+  }
+
+  .rt-modal[data-modal-anim="flipX"] {
+    transform: rotateX(180deg);
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="flipX"] {
+    transform: rotateX(0deg);
+  }
+
+  .rt-modal[data-modal-anim="none"] {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+  .rt-overlay.rt-open .rt-modal[data-modal-anim="none"] {
+    transform: none;
+    opacity: 1;
+  }
+
+  .rt-modal-header {
+    padding: 18px 64px 18px 22px;
+    font-weight: 700;
+    font-size: 18px;
+    font-family: var(--font-heading);
+    color: #fff;
+    position: relative;
+  }
+
+  #rtModalTitle {
+    font-family: var(--font-heading);
+  }
+
+  .rt-modal-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .rt-modal-close:hover {
+    background: rgba(255,255,255,0.4);
+    transform: rotate(90deg) scale(1.1);
+  }
+  .rt-modal-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .rt-modal-body {
+    padding: 20px 22px 24px;
+    overflow-y: auto;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--rt-ink);
+  }
+
+  .rt-modal-body p { margin: 0 0 14px; }
+  .rt-modal-body p:last-child { margin-bottom: 0; }
+  .rt-modal-body ul, .rt-modal-body ol { margin: 0 0 14px; padding-left: 22px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-tab {
+      transition: opacity 0.01s linear;
+      transform: none !important;
+      clip-path: none !important;
+    }
+    .rt-modal {
+      transition: opacity 0.01s linear;
+      transform: none !important;
+    }
+    .rt-overlay {
+      transition: opacity 0.01s linear;
+    }
+    .rt-modal[data-modal-anim="bounce"] {
+      animation: none !important;
+    }
+    .rt-overlay.rt-open .rt-modal[data-modal-anim="bounce"] {
+      animation: none !important;
+      opacity: 1 !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .rt-title { font-size: 20px; }
+    .rt-eyebrow { font-size: 13px; }
+    .rt-instruction { font-size: 16px; margin-bottom: 16px; }
+    .rt-tabs { gap: 10px; }
+    .rt-overlay { padding: 12px; }
+    .rt-modal { max-height: min(88vh, 640px); }
+    .rt-modal-header { padding: 16px 62px 16px 18px; font-size: 17px; }
+    .rt-modal-body { padding: 16px 18px 20px; font-size: 16px; }
+  }
+</style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+  <div class="rt-root">
+    <div class="rt-header">
+      <div class="rt-eyebrow" id="rtEyebrow" data-form-key="eyebrow"></div>
+      <h1 class="rt-title" id="rtTitle" data-form-key="title"></h1>
+      <p class="rt-instruction" id="rtInstruction" data-form-key="instruction"></p>
+    </div>
+    <div class="rt-tabs" id="rtTabs"></div>
+  </div>
+
+  <div class="rt-sr-only" id="rtLiveRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="rt-overlay" id="rtOverlay">
+    <div class="rt-modal" role="dialog" aria-modal="true" aria-labelledby="rtModalTitle" aria-describedby="rtModalBody">
+      <div class="rt-modal-header" id="rtModalHeader">
+        <span id="rtModalTitle"></span>
+        <button class="rt-modal-close" id="rtModalClose" data-form-key="closeButtonLabel">✕</button>
+      </div>
+      <div class="rt-modal-body" id="rtModalBody"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const sdk = window.mightyInteractiveSdk;
+
+  const DEFAULT_TABS = [
+    {
+      label: "First topic",
+      color: "#1f9d7c",
+      modalTitle: "First topic",
+      modalBody: "<p>Describe the first topic here. Replace this text in the form.</p>"
+    },
+    {
+      label: "Second topic",
+      color: "#b4315c",
+      modalTitle: "Second topic",
+      modalBody: "<p>Describe the second topic here. Replace this text in the form.</p>"
+    },
+    {
+      label: "Third topic",
+      color: "#3f9aa0",
+      modalTitle: "Third topic",
+      modalBody: "<p>Describe the third topic here. Replace this text in the form.</p>"
+    }
+  ];
+
+  sdk.onSdkReady(async () => {
+    function getContrastText(hex) {
+      if (!hex || hex[0] !== "#" || hex.length !== 7) return "#ffffff";
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      if ([r, g, b].some((n) => Number.isNaN(n))) return "#ffffff";
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 150 ? "#1f2430" : "#ffffff";
+    }
+
+    function getFocusableIn(container) {
+      return Array.from(
+        container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => !el.disabled && el.offsetParent !== null);
+    }
+
+    const config = await sdk.state.getState({
+      eyebrow: "Animated Topic Cards",
+      title: "Reveal tabs",
+      instruction: "Select each tab to reveal more information.",
+      entryAnimation: "left",
+      entrySpeedMs: 500,
+      visitedIndicatorStyle: "leftStripe",
+      tabBorderRadius: 8,
+      tabWidth: 100,
+      tabAlignment: "left",
+      modalAnimation: "flipX",
+      modalSize: "standard",
+      overlayOpacity: 50,
+      lang: "en",
+      closeButtonLabel: "Close",
+      completionMode: "all",
+      tabs: DEFAULT_TABS
+    });
+
+    const langCode = typeof config.lang === "string" && config.lang.trim() ? config.lang.trim() : "en";
+    document.documentElement.setAttribute("lang", langCode);
+
+    const closeButtonLabel = typeof config.closeButtonLabel === "string" && config.closeButtonLabel.trim() ? config.closeButtonLabel.trim() : "Close";
+
+    const completionMode = ["one", "load"].includes(config.completionMode) ? config.completionMode : "all";
+    const completionDescriptions = {
+      all: "Completes once every tab has been opened at least once",
+      one: "Completes once any single tab has been opened",
+      load: "Completes immediately when the interactive loads"
+    };
+    sdk.registerTracking({
+      completion: { description: completionDescriptions[completionMode] }
+    });
+    if (completionMode === "load") {
+      sdk.markAsComplete();
+    }
+
+    const titleEl = document.getElementById("rtTitle");
+    const eyebrowEl = document.getElementById("rtEyebrow");
+    const instructionEl = document.getElementById("rtInstruction");
+    const tabsEl = document.getElementById("rtTabs");
+    const overlay = document.getElementById("rtOverlay");
+    const modalHeader = document.getElementById("rtModalHeader");
+    const modalTitle = document.getElementById("rtModalTitle");
+    const modalBody = document.getElementById("rtModalBody");
+    const modalClose = document.getElementById("rtModalClose");
+    const liveRegion = document.getElementById("rtLiveRegion");
+    const modalEl = overlay.querySelector(".rt-modal");
+    modalClose.setAttribute("aria-label", closeButtonLabel);
+
+    function announce(message) {
+      liveRegion.textContent = "";
+      requestAnimationFrame(() => {
+        liveRegion.textContent = message;
+      });
+    }
+    const knownModalAnims = ["rollTop", "rollLeft", "spring", "zoomRotate", "perspective3d", "origami", "bounce", "diagonal", "convex", "flipX", "none"];
+    modalEl.dataset.modalAnim = knownModalAnims.includes(config.modalAnimation) ? config.modalAnimation : "flipX";
+    overlay.dataset.modalSize = config.modalSize === "full" ? "full" : "standard";
+
+    const overlayOpacity = typeof config.overlayOpacity === "number" ? config.overlayOpacity : 50;
+
+    overlay.style.background = overlay.dataset.modalSize === "full" ? "transparent" : `rgba(20, 22, 30, ${overlayOpacity / 100})`;
+
+    eyebrowEl.innerHTML = config.eyebrow || "";
+    eyebrowEl.style.display = config.eyebrow ? "" : "none";
+    titleEl.innerHTML = config.title || "";
+    instructionEl.innerHTML = config.instruction || "";
+    instructionEl.style.display = config.instruction ? "" : "none";
+
+    const tabs = Array.isArray(config.tabs) && config.tabs.length ? config.tabs : DEFAULT_TABS;
+    const indicatorStyle = config.visitedIndicatorStyle || "leftStripe";
+    const tabRadius = typeof config.tabBorderRadius === "number" ? config.tabBorderRadius : 8;
+    const tabWidth = typeof config.tabWidth === "number" ? config.tabWidth : 100;
+    const tabAlignment = config.tabAlignment || "left";
+    const entrySpeed = typeof config.entrySpeedMs === "number" ? config.entrySpeedMs : 500;
+    const animStyleMap = { bottom: "bottom", left: "left", right: "right", top: "top", fade: "fade", wipe: "wipe", none: "none" };
+    const animStyle = animStyleMap[config.entryAnimation] || "left";
+
+    const visited = new Set();
+    let lastFocusedTab = null;
+
+    function markVisited(id) {
+      visited.add(id);
+      const threshold = completionMode === "one" ? 1 : tabs.length;
+      if (visited.size >= threshold) {
+        sdk.markAsComplete();
+        announce(completionMode === "one" ? "Activity complete." : "All topics viewed. Activity complete.");
+      }
+    }
+
+    function openModal(tab, buttonEl, tabIndex) {
+      lastFocusedTab = buttonEl;
+      const bg = tab.color || "#1f9d7c";
+      modalHeader.style.background = bg;
+      modalHeader.style.color = getContrastText(bg);
+      modalTitle.innerHTML = tab.modalTitle || tab.label || "";
+      modalTitle.setAttribute("data-form-key", `tabs.${tabIndex}.modalTitle`);
+      modalBody.innerHTML = tab.modalBody || "";
+      modalBody.setAttribute("data-form-key", `tabs.${tabIndex}.modalBody`);
+
+      window.clearTimeout(overlay._rtHideTimeout);
+      overlay.style.display = "flex";
+      void overlay.offsetWidth;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlay.classList.add("rt-open");
+        });
+      });
+
+      modalClose.focus();
+    }
+
+    function closeModal() {
+      overlay.classList.remove("rt-open");
+      if (lastFocusedTab) lastFocusedTab.focus();
+      window.clearTimeout(overlay._rtHideTimeout);
+      overlay._rtHideTimeout = window.setTimeout(() => {
+        overlay.style.display = "none";
+      }, 250);
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!overlay.classList.contains("rt-open")) return;
+      if (e.key === "Escape") {
+        closeModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusable = getFocusableIn(overlay.querySelector(".rt-modal"));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    tabsEl.style.maxWidth = tabWidth + "%";
+    if (tabAlignment === "left") {
+      tabsEl.style.marginLeft = "0";
+      tabsEl.style.marginRight = "auto";
+    } else if (tabAlignment === "right") {
+      tabsEl.style.marginLeft = "auto";
+      tabsEl.style.marginRight = "0";
+    } else {
+      tabsEl.style.marginLeft = "auto";
+      tabsEl.style.marginRight = "auto";
+    }
+
+    tabs.forEach((tab, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rt-tab";
+      const tabColor = tab.color || "#1f9d7c";
+      btn.style.background = tabColor;
+      btn.style.color = getContrastText(tabColor);
+      btn.style.borderRadius = tabRadius + "px";
+      btn.dataset.indicator = indicatorStyle;
+
+      const plainLabel = (tab.label || "").replace(/<[^>]*>/g, "").trim();
+      const baseLabel = plainLabel || `Tab ${index + 1}`;
+      btn.setAttribute("aria-label", baseLabel);
+
+      let animVariant = animStyle;
+      if (animStyle === "left") {
+        animVariant = "left";
+      } else if (animStyle === "right") {
+        animVariant = "right";
+      } else if (animStyle === "top") {
+        animVariant = "top";
+      } else if (animStyle === "fade") {
+        animVariant = "fade";
+      } else if (animStyle === "wipe") {
+        animVariant = "wipe";
+      } else if (animStyle === "none") {
+        animVariant = "none";
+      } else {
+        animVariant = "bottom";
+      }
+      btn.dataset.anim = animVariant;
+      btn.style.transition = `transform ${entrySpeed}ms ease, opacity ${entrySpeed}ms ease, filter 200ms ease, clip-path ${Math.round(entrySpeed * 1.3)}ms ease`;
+
+      const label = document.createElement("span");
+      label.innerHTML = tab.label || `Tab ${index + 1}`;
+      label.setAttribute("data-form-key", `tabs.${index}.label`);
+      btn.appendChild(label);
+
+      const edgeStripe = document.createElement("span");
+      edgeStripe.className = "rt-edge-stripe";
+      edgeStripe.setAttribute("aria-hidden", "true");
+      const stripeRadius = Math.min(tabRadius, 10);
+      edgeStripe.style.borderTopLeftRadius = stripeRadius + "px";
+      edgeStripe.style.borderBottomLeftRadius = stripeRadius + "px";
+      btn.appendChild(edgeStripe);
+
+      const check = document.createElement("span");
+      check.className = "rt-check";
+      check.setAttribute("aria-hidden", "true");
+      btn.appendChild(check);
+
+      const badge = document.createElement("span");
+      badge.className = "rt-badge";
+      badge.setAttribute("aria-hidden", "true");
+      btn.appendChild(badge);
+
+      const iconSwap = document.createElement("span");
+      iconSwap.className = "rt-icon-swap";
+      iconSwap.setAttribute("aria-hidden", "true");
+      btn.appendChild(iconSwap);
+
+      const cornerCheck = document.createElement("span");
+      cornerCheck.className = "rt-corner-check";
+      cornerCheck.setAttribute("aria-hidden", "true");
+      btn.appendChild(cornerCheck);
+
+      const tabId = "tab-" + index;
+      btn.addEventListener("click", () => {
+        if (!btn.classList.contains("rt-visited")) {
+          btn.classList.add("rt-visited");
+          btn.setAttribute("aria-label", `${baseLabel}, visited`);
+        }
+        markVisited(tabId);
+        openModal(tab, btn, index);
+        announce(`${baseLabel} opened.`);
+      });
+
+      tabsEl.appendChild(btn);
+
+      const sequentialStyles = ["bottom", "left", "right", "top"];
+      const staggerMs = sequentialStyles.includes(animStyle) ? entrySpeed : Math.round(entrySpeed / 2.7);
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          btn.classList.add("rt-anim-in");
+        }, index * staggerMs);
+      });
+    });
+  });
+})();
+</script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

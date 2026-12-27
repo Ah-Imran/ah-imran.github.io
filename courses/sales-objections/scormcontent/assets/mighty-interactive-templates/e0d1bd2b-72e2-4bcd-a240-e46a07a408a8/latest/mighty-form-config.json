@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "name": "Reveal tabs",
+  "formElements": [
+    {
+      "type": "richtext-input",
+      "formKey": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "richtext-input",
+      "formKey": "title",
+      "label": "Title"
+    },
+    {
+      "type": "richtext-input",
+      "formKey": "instruction",
+      "label": "Instruction"
+    },
+    {
+      "type": "collection-manager",
+      "formKey": "tabs",
+      "itemSingularLabel": "Tab",
+      "itemPluralLabel": "Tabs",
+      "itemTitleProperty": "label",
+      "itemEditorFormElements": [
+        {
+          "type": "richtext-input",
+          "formKey": "label",
+          "label": "Tab label"
+        },
+        {
+          "type": "color-input",
+          "formKey": "color",
+          "label": "Tab color"
+        },
+        {
+          "type": "richtext-input",
+          "formKey": "modalTitle",
+          "label": "Modal title"
+        },
+        {
+          "type": "richtext-input",
+          "formKey": "modalBody",
+          "label": "Modal content"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Tabs",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "selector-input",
+          "formKey": "entryAnimation",
+          "label": "Tab entry animation",
+          "options": [
+            { "label": "Slide from bottom", "value": "bottom" },
+            { "label": "Slide from top", "value": "top" },
+            { "label": "Slide from left", "value": "left" },
+            { "label": "Slide from right", "value": "right" },
+            { "label": "Fade with zoom", "value": "fade" },
+            { "label": "Wipe reveal", "value": "wipe" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "type": "slider-input",
+          "formKey": "entrySpeedMs",
+          "label": "Entry animation speed",
+          "minValue": 150,
+          "maxValue": 800,
+          "stepSize": 25,
+          "helperText": "Milliseconds per tab — lower is faster.",
+          "visibilityCondition": {
+            "operator": "and",
+            "conditions": [
+              {
+                "fieldPath": "$form.entryAnimation",
+                "fieldType": "string",
+                "condition": { "operator": "ne", "matchValue": "none" }
+              }
+            ]
+          }
+        },
+        {
+          "type": "selector-input",
+          "formKey": "visitedIndicatorStyle",
+          "label": "Visited tab indicator",
+          "options": [
+            { "label": "Left edge stripe (lightened)", "value": "leftStripe" },
+            { "label": "Checkmark", "value": "checkmark" },
+            { "label": "Corner checkmark badge", "value": "cornerCheck" },
+            { "label": "Darken color", "value": "darken" },
+            { "label": "Outline", "value": "outline" },
+            { "label": "Corner badge", "value": "badge" },
+            { "label": "Reduced opacity", "value": "opacity" },
+            { "label": "Icon swap", "value": "iconSwap" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "type": "slider-input",
+          "formKey": "tabBorderRadius",
+          "label": "Tab corner radius",
+          "minValue": 0,
+          "maxValue": 30,
+          "stepSize": 1
+        },
+        {
+          "type": "slider-input",
+          "formKey": "tabWidth",
+          "label": "Tab width",
+          "minValue": 33,
+          "maxValue": 100,
+          "stepSize": 1,
+          "helperText": "Width of the tabs as a percentage of the available container width."
+        },
+        {
+          "type": "selector-input",
+          "formKey": "tabAlignment",
+          "label": "Tab alignment",
+          "options": [
+            { "label": "Left", "value": "left" },
+            { "label": "Center", "value": "center" },
+            { "label": "Right", "value": "right" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Completion",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "selector-input",
+          "formKey": "completionMode",
+          "label": "Mark complete when",
+          "options": [
+            { "label": "Every tab has been visited (default)", "value": "all" },
+            { "label": "Any one tab has been visited", "value": "one" },
+            { "label": "The interactive loads", "value": "load" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Modal",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "selector-input",
+          "formKey": "modalSize",
+          "label": "Modal size",
+          "options": [
+            { "label": "Standard (centered card)", "value": "standard" },
+            { "label": "Full (cover entire interactive)", "value": "full" }
+          ]
+        },
+        {
+          "type": "selector-input",
+          "formKey": "modalAnimation",
+          "label": "Modal open animation",
+          "options": [
+            { "label": "Flip X (default)", "value": "flipX" },
+            { "label": "Spring bounce", "value": "spring" },
+            { "label": "Roll from top", "value": "rollTop" },
+            { "label": "Roll from left", "value": "rollLeft" },
+            { "label": "Zoom + rotate", "value": "zoomRotate" },
+            { "label": "3D perspective drop", "value": "perspective3d" },
+            { "label": "Origami unfold", "value": "origami" },
+            { "label": "Bounce in", "value": "bounce" },
+            { "label": "Diagonal slide", "value": "diagonal" },
+            { "label": "Convex balloon", "value": "convex" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "type": "slider-input",
+          "formKey": "overlayOpacity",
+          "label": "Background overlay opacity",
+          "minValue": 0,
+          "maxValue": 90,
+          "stepSize": 5,
+          "helperText": "Darkness of the backdrop behind the modal, in percent."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Accessibility",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "lang",
+          "label": "Content language code",
+          "helperText": "ISO language code for the text you enter (e.g. en, fr, es). Helps screen readers pronounce the content correctly."
+        },
+        {
+          "type": "text-input",
+          "formKey": "closeButtonLabel",
+          "label": "Close button label (screen readers)",
+          "helperText": "Word announced by screen readers for the modal's close button, e.g. \"Close\" or \"Fermer\". Match the content language above."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+    "version": 1,
+    "name": "Feedback Sorted",
+    "formElements": [
+        {
+            "type": "text-input",
+            "formKey": "title",
+            "label": "Title"
+        },
+        {
+            "type": "textarea-input",
+            "formKey": "instructions",
+            "label": "Instructions",
+            "rows": 3
+        },
+        {
+            "type": "text-input",
+            "formKey": "poolHeading",
+            "label": "Card pool heading"
+        },
+        {
+            "type": "panel",
+            "headerTitle": "First category",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "category1Label",
+                    "label": "Label"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "category1Description",
+                    "label": "Description",
+                    "rows": 2
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "category1Color",
+                    "label": "Color"
+                },
+                {
+                    "type": "collection-manager",
+                    "formKey": "category1Cards",
+                    "itemSingularLabel": "Card",
+                    "itemPluralLabel": "Cards",
+                    "itemTitleProperty": "text",
+                    "itemEditorFormElements": [
+                        {
+                            "type": "textarea-input",
+                            "formKey": "text",
+                            "label": "Feedback",
+                            "rows": 3
+                        },
+                        {
+                            "type": "textarea-input",
+                            "formKey": "explanation",
+                            "label": "Explanation",
+                            "rows": 3
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Second category",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "category2Label",
+                    "label": "Label"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "category2Description",
+                    "label": "Description",
+                    "rows": 2
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "category2Color",
+                    "label": "Color"
+                },
+                {
+                    "type": "collection-manager",
+                    "formKey": "category2Cards",
+                    "itemSingularLabel": "Card",
+                    "itemPluralLabel": "Cards",
+                    "itemTitleProperty": "text",
+                    "itemEditorFormElements": [
+                        {
+                            "type": "textarea-input",
+                            "formKey": "text",
+                            "label": "Feedback",
+                            "rows": 3
+                        },
+                        {
+                            "type": "textarea-input",
+                            "formKey": "explanation",
+                            "label": "Explanation",
+                            "rows": 3
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Third category",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "category3Label",
+                    "label": "Label"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "category3Description",
+                    "label": "Description",
+                    "rows": 2
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "category3Color",
+                    "label": "Color"
+                },
+                {
+                    "type": "collection-manager",
+                    "formKey": "category3Cards",
+                    "itemSingularLabel": "Card",
+                    "itemPluralLabel": "Cards",
+                    "itemTitleProperty": "text",
+                    "itemEditorFormElements": [
+                        {
+                            "type": "textarea-input",
+                            "formKey": "text",
+                            "label": "Feedback",
+                            "rows": 3
+                        },
+                        {
+                            "type": "textarea-input",
+                            "formKey": "explanation",
+                            "label": "Explanation",
+                            "rows": 3
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Instant feedback",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "correctFeedback",
+                    "label": "Correct response"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "incorrectFeedback",
+                    "label": "Incorrect response"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Completion",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "completionTitle",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "completionMessage",
+                    "label": "Message",
+                    "rows": 3
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "restartLabel",
+                    "label": "Restart button"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Labels",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "progressLabel",
+                    "label": "Progress label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "idleSelectionHint",
+                    "label": "Card selection hint"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "activeSelectionHint",
+                    "label": "Selected card hint"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Behavior",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "toggle-input",
+                    "formKey": "shuffleCards",
+                    "label": "Shuffle cards"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Appearance",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "color-input",
+                    "formKey": "accentColor",
+                    "label": "Accent color"
+                },
+                {
+                    "type": "color-input",
+                    "formKey": "backgroundColor",
+                    "label": "Background color",
+                    "isClearColorAvailable": true
+                }
+            ]
+        }
+    ]
+}

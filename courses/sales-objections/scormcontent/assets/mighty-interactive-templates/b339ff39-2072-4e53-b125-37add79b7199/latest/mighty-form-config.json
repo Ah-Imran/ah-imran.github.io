@@ -1,0 +1,214 @@
+{
+    "version": 1,
+    "name": "Layered composition",
+    "formElements": [
+        {
+            "type": "message",
+            "appearance": "info",
+            "message": "Layers stack like a design tool: the top layer in the list sits in front, and layers lower down sit behind it. So to put the hero word behind an image, keep the image above it in the list. Each layer is placed independently \u2014 moving one will not move the others."
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Canvas",
+            "expandable": false,
+            "formElements": [
+                {
+                    "type": "color-input",
+                    "formKey": "canvasColor",
+                    "label": "Background color",
+                    "labelPosition": "top",
+                    "isClearColorAvailable": true,
+                    "helperText": "The color behind every layer. Clear it to make the canvas transparent so layers sit directly on the lesson background."
+                },
+                {
+                    "type": "selector-input",
+                    "formKey": "contentMaxWidth",
+                    "label": "Canvas width",
+                    "labelPosition": "top",
+                    "options": [
+                        { "label": "Full width", "value": "100%" },
+                        { "label": "Wide", "value": "1100px" },
+                        { "label": "Medium", "value": "820px" },
+                        { "label": "Narrow", "value": "620px" }
+                    ]
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "canvasMinHeight",
+                    "label": "Minimum canvas height",
+                    "minValue": 0,
+                    "maxValue": 900,
+                    "stepSize": 10,
+                    "helperText": "The artboard is at least this tall and grows to fit your layers, so nothing gets cropped. Raise it for more vertical room."
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "paddingTop",
+                    "label": "Top padding",
+                    "minValue": 0,
+                    "maxValue": 200,
+                    "stepSize": 4,
+                    "helperText": "Inset from the top edge (px)."
+                },
+                {
+                    "type": "slider-input",
+                    "formKey": "paddingBottom",
+                    "label": "Bottom padding",
+                    "minValue": 0,
+                    "maxValue": 200,
+                    "stepSize": 4,
+                    "helperText": "Inset from the bottom edge (px)."
+                }
+            ]
+        },
+        {
+            "type": "collection-manager",
+            "formKey": "layers",
+            "itemSingularLabel": "Layer",
+            "itemPluralLabel": "Layers",
+            "itemTitleProperty": "name",
+            "itemEditorFormElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "name",
+                    "label": "Layer name",
+                    "labelPosition": "top",
+                    "placeholder": "e.g. Hero word",
+                    "helperText": "Just a label for this list."
+                },
+                {
+                    "type": "selector-input",
+                    "formKey": "type",
+                    "label": "Layer type",
+                    "labelPosition": "top",
+                    "options": [
+                        { "label": "Text", "value": "text" },
+                        { "label": "Image", "value": "image" }
+                    ]
+                },
+                {
+                    "type": "richtext-input",
+                    "formKey": "content",
+                    "label": "Text",
+                    "labelPosition": "top",
+                    "inputMinHeight": "120px",
+                    "placeholder": "Type your text...",
+                    "helperText": "Set the font size and styling here \u2014 it renders exactly as shown.",
+                    "visibilityCondition": {
+                        "operator": "and",
+                        "conditions": [
+                            { "fieldPath": "$item.type", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "text" } }
+                        ]
+                    }
+                },
+                {
+                    "type": "asset-input",
+                    "formKey": "image",
+                    "accept": "image/*",
+                    "label": "Image",
+                    "helperText": "A PNG with a transparent background works best for cut-out looks.",
+                    "visibilityCondition": {
+                        "operator": "and",
+                        "conditions": [
+                            { "fieldPath": "$item.type", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "image" } }
+                        ]
+                    }
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "altText",
+                    "label": "Alt text",
+                    "labelPosition": "top",
+                    "placeholder": "Describe the image",
+                    "helperText": "Read aloud by screen readers.",
+                    "visibilityCondition": {
+                        "operator": "and",
+                        "conditions": [
+                            { "fieldPath": "$item.type", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "image" } },
+                            { "fieldPath": "$item.decorative", "fieldType": "boolean", "condition": { "operator": "eq", "matchValue": false } }
+                        ]
+                    }
+                },
+                {
+                    "type": "toggle-input",
+                    "formKey": "decorative",
+                    "label": "Decorative (hide from screen readers)",
+                    "helperText": "Use for purely visual elements, or text already read elsewhere."
+                },
+                {
+                    "type": "panel",
+                    "headerTitle": "Placement",
+                    "expandable": true,
+                    "collapsed": false,
+                    "formElements": [
+                        {
+                            "type": "selector-input",
+                            "formKey": "width",
+                            "label": "Width",
+                            "labelPosition": "top",
+                            "options": [
+                                { "label": "Full width", "value": "full" },
+                                { "label": "Wide (two-thirds)", "value": "wide" },
+                                { "label": "Medium (half)", "value": "medium" },
+                                { "label": "Narrow (one-third)", "value": "narrow" }
+                            ]
+                        },
+                        {
+                            "type": "selector-input",
+                            "formKey": "hpos",
+                            "label": "Horizontal position",
+                            "labelPosition": "top",
+                            "options": [
+                                { "label": "Left", "value": "left" },
+                                { "label": "Center", "value": "center" },
+                                { "label": "Right", "value": "right" }
+                            ]
+                        },
+                        {
+                            "type": "selector-input",
+                            "formKey": "vpos",
+                            "label": "Vertical position",
+                            "labelPosition": "top",
+                            "options": [
+                                { "label": "Top", "value": "top" },
+                                { "label": "Middle", "value": "middle" },
+                                { "label": "Bottom", "value": "bottom" }
+                            ]
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "nudgeX",
+                            "label": "Nudge left / right",
+                            "minValue": -300,
+                            "maxValue": 300,
+                            "stepSize": 4,
+                            "helperText": "Fine-tunes only this layer. Negative = left, positive = right."
+                        },
+                        {
+                            "type": "slider-input",
+                            "formKey": "nudgeY",
+                            "label": "Nudge up / down",
+                            "minValue": -300,
+                            "maxValue": 300,
+                            "stepSize": 4,
+                            "helperText": "Fine-tunes only this layer. Negative = up, positive = down."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Accessibility notes",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "message",
+                    "appearance": "warn",
+                    "message": "When text sits over an image, check color contrast. Aim for a strong difference between the text and what is behind it."
+                }
+            ]
+        }
+    ]
+}

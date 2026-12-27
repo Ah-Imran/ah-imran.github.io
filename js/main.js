@@ -155,7 +155,7 @@
       document.startViewTransition && !calm ? document.startViewTransition(go) : go();
     });
     const dlg = $("dlg");
-    $("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if (c) { put("dlg-body", UI.projectDetail(C.projects[c.dataset.i])); dlg.showModal(); dlg.scrollTop = 0; } });
+    $("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if (c) { const p = C.projects[c.dataset.i]; put("dlg-body", UI.projectDetail(p)); $("d-open").hidden = !p.link; if (p.link) $("d-open").href = p.link; dlg.showModal(); dlg.scrollTop = 0; } });
     $("d-close").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", e => e.target === dlg && dlg.close());
   }

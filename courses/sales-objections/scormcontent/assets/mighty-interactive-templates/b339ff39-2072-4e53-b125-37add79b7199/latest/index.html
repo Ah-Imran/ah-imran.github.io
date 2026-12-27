@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layered composition</title>
+    
+    <style>
+        .lc-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; width: 100%; box-sizing: border-box; margin-left: auto; margin-right: auto; }
+        .lc-layer { grid-column: 1; grid-row: 1; box-sizing: border-box; }
+        .lc-text { font-family: inherit; overflow-wrap: break-word; }
+        .lc-text > * { margin: 0; max-width: 100%; }
+        .lc-text > * + * { margin-top: 0.6em; }
+        .lc-img { display: block; width: 100%; height: auto; }
+        .lc-placeholder { display: flex; align-items: center; justify-content: center; min-height: 200px; border: 2px dashed rgba(0,0,0,0.25); border-radius: 8px; font-family: inherit; font-size: 14px; color: rgba(0,0,0,0.55); text-align: center; padding: 16px; box-sizing: border-box; }
+        @media (max-width: 640px) {
+            .lc-stage { display: block !important; min-height: 0 !important; }
+            .lc-layer { width: 100% !important; transform: none !important; margin-top: 1.25rem; }
+            .lc-stage > .lc-layer:first-child { margin-top: 0; }
+        }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+    <div id="app"></div>
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+
+        const SEED = {
+            canvasColor: "#F5F3EE",
+            contentMaxWidth: "100%",
+            canvasMinHeight: 480,
+            paddingTop: 40,
+            paddingBottom: 40,
+            layers: [
+                { name: "Image", type: "image", content: "", image: null, altText: "", decorative: false, width: "medium", hpos: "center", vpos: "middle", nudgeX: 0, nudgeY: 0 },
+                { name: "Hero word", type: "text", content: "<p style='font-size: 72pt; line-height: 1.05;'><strong>Welcome</strong></p>", image: null, altText: "", decorative: false, width: "full", hpos: "center", vpos: "middle", nudgeX: 0, nudgeY: 0 },
+                { name: "Paragraph", type: "text", content: "<p><strong>Stop building in Rise. Start designing in Rise.</strong> Join hundreds of creators who have used Art School to build confidence, sharpen their design skills, and create more impactful learning experiences. Enroll today.</p>", image: null, altText: "", decorative: false, width: "wide", hpos: "center", vpos: "bottom", nudgeX: 0, nudgeY: -10 }
+            ]
+        };
+
+        const WIDTHS = { full: 100, wide: 66.6667, medium: 50, narrow: 33.3333 };
+        const JUSTIFY = { left: "start", center: "center", right: "end" };
+        const ALIGN = { top: "start", middle: "center", bottom: "end" };
+
+        sdk.onSdkReady(async () => {
+            const state = await sdk.state.getState(SEED);
+            render(state);
+            sdk.markAsComplete();
+        });
+
+        function render(state) {
+            const root = document.getElementById("app");
+            root.innerHTML = "";
+
+            const stage = document.createElement("section");
+            stage.className = "lc-stage";
+            stage.style.background = state.canvasColor || "transparent";
+            stage.style.maxWidth = state.contentMaxWidth || "100%";
+            stage.style.minHeight = ((typeof state.canvasMinHeight === "number") ? state.canvasMinHeight : 480) + "px";
+            stage.style.paddingTop = ((typeof state.paddingTop === "number") ? state.paddingTop : 40) + "px";
+            stage.style.paddingBottom = ((typeof state.paddingBottom === "number") ? state.paddingBottom : 40) + "px";
+
+            const layers = Array.isArray(state.layers) ? state.layers : [];
+            const n = layers.length;
+            layers.forEach((L, i) => {
+                const w = (WIDTHS[L.width] != null) ? WIDTHS[L.width] : 100;
+                const hpos = (L.hpos === "left" || L.hpos === "right") ? L.hpos : "center";
+                const vpos = (L.vpos === "top" || L.vpos === "bottom") ? L.vpos : "middle";
+                const nx = (typeof L.nudgeX === "number") ? L.nudgeX : 0;
+                const ny = (typeof L.nudgeY === "number") ? L.nudgeY : 0;
+
+                const el = document.createElement("div");
+                el.className = "lc-layer";
+                el.style.width = w + "%";
+                el.style.justifySelf = JUSTIFY[hpos];
+                el.style.alignSelf = ALIGN[vpos];
+                el.style.transform = "translate(" + nx + "px, " + ny + "px)";
+                el.style.zIndex = String(n - i);
+                if (L.decorative) el.setAttribute("aria-hidden", "true");
+
+                if (L.type === "image") {
+                    const url = L.image && L.image.url;
+                    if (url) {
+                        const img = document.createElement("img");
+                        img.className = "lc-img";
+                        img.src = url;
+                        img.alt = L.decorative ? "" : (L.altText || "");
+                        el.appendChild(img);
+                    } else {
+                        const ph = document.createElement("div");
+                        ph.className = "lc-placeholder";
+                        ph.textContent = "Image \u2014 upload in settings";
+                        ph.setAttribute("aria-hidden", "true");
+                        el.appendChild(ph);
+                    }
+                } else {
+                    const t = document.createElement("div");
+                    t.className = "lc-text";
+                    t.style.textAlign = hpos;
+                    t.innerHTML = L.content || "";
+                    el.appendChild(t);
+                }
+
+                stage.appendChild(el);
+            });
+
+            root.appendChild(stage);
+        }
+    </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

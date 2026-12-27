@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "name": "iMessage Mockup",
+  "formElements": [
+    {
+      "type": "message",
+      "message": "Configure the iMessage mockup (header, dimensions, conversation).",
+      "appearance": "info"
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Completion",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "selector-input",
+          "formKey": "completionMode",
+          "label": "Mark as complete",
+          "labelPosition": "top",
+          "helperText": "When should the activity be marked as completed?",
+          "options": [
+            { "label": "On load (immediately)", "value": "onLoad" },
+            { "label": "On scroll (end of conversation)", "value": "onScroll" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Animation",
+      "expandable": true,
+      "collapsed": false,
+      "formElements": [
+        {
+          "type": "toggle-input",
+          "formKey": "animateMessages",
+          "label": "Animate messages",
+          "helperText": "Messages appear one by one with their configured delay times, simulating a real conversation."
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "showTypingIndicator",
+          "label": "Show typing indicator",
+          "helperText": "Show the bouncing dots while waiting for incoming messages.",
+          "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "animateMessages", "fieldType": "boolean", "condition": { "operator": "eq", "matchValue": true } }] }
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Device",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        { "type": "number-input", "formKey": "phoneHeight", "label": "Phone height (px)", "labelPosition": "top", "minValue": 400, "maxValue": 1400, "stepSize": 1, "placeholder": "844", "helperText": "Width scales proportionally based on height." }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Appearance",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "panel",
+          "headerTitle": "Header",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            { "type": "text-input", "formKey": "title", "label": "Page title (tab)", "labelPosition": "top", "placeholder": "iMessage Mockup" },
+            { "type": "text-input", "formKey": "statusTime", "label": "Time (status bar)", "labelPosition": "top", "placeholder": "9:41" },
+            { "type": "text-input", "formKey": "contactName", "label": "Contact name", "labelPosition": "top", "placeholder": "Jane Doe" },
+            { "type": "asset-input", "formKey": "avatarImageUrl", "label": "Avatar image (optional)", "accept": "image/*", "helperText": "Leave empty to show initials" },
+            { "type": "text-input", "formKey": "avatarText", "label": "Avatar text (1-2 characters)", "labelPosition": "top", "placeholder": "S", "helperText": "Used if no image is selected above" }
+          ]
+        },
+        {
+          "type": "panel",
+          "headerTitle": "Input area",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            { "type": "toggle-input", "formKey": "showComposer", "label": "Show input area" },
+            { "type": "text-input", "formKey": "composerPlaceholder", "label": "Placeholder text", "labelPosition": "top", "placeholder": "iMessage" }
+          ]
+        },
+        {
+          "type": "panel",
+          "headerTitle": "Messages",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            { "type": "slider-input", "formKey": "bubbleMaxWidth", "label": "Max bubble width (%)", "minValue": 55, "maxValue": 95, "stepSize": 1 },
+            { "type": "slider-input", "formKey": "messageFontSize", "label": "Message text size (px)", "minValue": 10, "maxValue": 22, "stepSize": 0.5 },
+            { "type": "toggle-input", "formKey": "autoScrollToBottom", "label": "Auto-scroll to last message on load", "helperText": "Only applies when animation is off." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Conversation",
+      "expandable": false,
+      "formElements": [
+        {
+          "type": "collection-manager",
+          "formKey": "chatItems",
+          "itemSingularLabel": "Item",
+          "itemPluralLabel": "Items",
+          "itemTitleProperty": "text",
+          "helperText": "Order in the list = display order. Set a delay (seconds) on each item to control timing when animation is enabled.",
+          "itemEditorFormElements": [
+            { "type": "selector-input", "formKey": "kind", "label": "Type", "labelPosition": "top", "options": [{ "label": "Day separator", "value": "date" }, { "label": "Message", "value": "message" }] },
+            { "type": "selector-input", "formKey": "side", "label": "Side", "labelPosition": "top", "options": [{ "label": "Received (left)", "value": "them" }, { "label": "Sent (right)", "value": "me" }], "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "textarea-input", "formKey": "text", "label": "Day separator text", "labelPosition": "top", "rows": 2, "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "date" } }] } },
+            { "type": "textarea-input", "formKey": "text", "label": "Message text", "labelPosition": "top", "rows": 3, "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "text-input", "formKey": "time", "label": "Time (e.g. 9:41 AM)", "labelPosition": "top", "placeholder": "9:41 AM", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "number-input", "formKey": "delay", "label": "Delay before appearing (seconds)", "labelPosition": "top", "minValue": 0, "maxValue": 30, "stepSize": 0.5, "placeholder": "0", "helperText": "How long to wait before this message appears. For received messages, a typing indicator shows during the wait." },
+            
+            { "type": "message", "message": "Emoji reactions", "appearance": "neutral", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "checkbox-input", "formKey": "reaction_thumb", "label": "\ud83d\udc4d Thumbs up", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "checkbox-input", "formKey": "reaction_heart", "label": "\u2764\ufe0f Heart", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "checkbox-input", "formKey": "reaction_laugh", "label": "\ud83d\ude02 Laugh", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "checkbox-input", "formKey": "reaction_wow", "label": "\ud83d\ude32 Wow", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "checkbox-input", "formKey": "reaction_sad", "label": "\ud83d\ude22 Sad", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } },
+            { "type": "checkbox-input", "formKey": "reaction_pray", "label": "\ud83d\ude4f Pray", "visibilityCondition": { "operator": "and", "conditions": [{ "fieldPath": "$item.kind", "fieldType": "string", "condition": { "operator": "eq", "matchValue": "message" } }] } }
+          ]
+        }
+      ]
+    }
+  ]
+}
