@@ -131,6 +131,8 @@
   nav.addEventListener("click", e => e.target.closest("a") && toggle(false));
   addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { toggle(false); menu.focus(); } });
   /* The menu marks the section in the middle of the screen; the round button goes back to the top */
+  /* ---- Back to top: the rocket takes off while the page scrolls up ---- */
+  $("up").addEventListener("click", e => { const b = e.currentTarget; if (document.body.classList.contains("on-type")) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); } if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; b.classList.add("go"); setTimeout(() => b.classList.remove("go", "show"), 1120); });
   const parts = [...document.querySelectorAll("main section")], up = $("up"), narrow = matchMedia("(max-width: 1180px)"); let tick = 0, was = 0;
   const place = () => { tick = 0; const y = scrollY, end = y + innerHeight > document.documentElement.scrollHeight - 40, line = innerHeight * .46;
     let here = parts[0]; for (const s of parts) if (s.offsetHeight && s.getBoundingClientRect().top <= line) here = s;

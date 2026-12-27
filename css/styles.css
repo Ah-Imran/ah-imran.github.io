@@ -191,7 +191,12 @@ fieldset{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:
 .write :is(input,textarea){display:block;width:100%;min-height:56px;padding:14px 18px;border:2px solid #343645;border-radius:18px;background:#1c1d28;resize:none;transition:border-color .2s}.write ::placeholder{color:#a9abb8;opacity:1}.write textarea{min-height:84px;padding-right:76px}.write :is(input,textarea):focus{border-color:#f97316;outline:0}.write [aria-invalid=true]{border-color:#ffd166}
 .msg button{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:15px;background:var(--act);transition:background .2s}.msg button:hover{background:#e65a10}.msg svg{width:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #status:not(:empty){padding-top:6px;color:#dcdde4}#status .btn{margin-top:12px}
-.up{position:fixed;z-index:15;right:clamp(14px,(var(--side) - 54px)/2,48px);bottom:22px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--act);color:#fff;box-shadow:0 0 0 1px rgb(255 255 255/.2),0 8px 28px rgb(234 88 12/.45);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,visibility .3s,transform .4s var(--ease),background .2s}.up.show{opacity:1;visibility:visible;transform:none}.up:hover{background:#e4560d;transform:translateY(-4px)}.up svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.up{position:fixed;z-index:15;right:clamp(14px,(var(--side) - 64px)/2,48px);bottom:22px;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--act);color:#fff;box-shadow:0 0 0 1px rgb(255 255 255/.2),0 8px 28px rgb(234 88 12/.45);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,visibility .3s,transform .4s var(--ease),background .2s}.up.show{opacity:1;visibility:visible;transform:none}.up:hover{background:#e4560d;transform:translateY(-4px)}.up svg{width:28px;overflow:visible;fill:currentColor;transition:transform .4s var(--ease)}.up:hover svg{transform:translateY(-3px)}
+.flames rect{transform-box:fill-box;transform-origin:50% 0;animation:flame .7s ease-in-out infinite alternate}.flames rect:nth-child(2){animation-duration:.55s;animation-delay:-.3s}.flames rect:nth-child(3){animation-duration:.85s;animation-delay:-.5s}.up:hover .flames rect,.up.go .flames rect{animation-duration:.22s}
+@keyframes flame{from{transform:scaleY(.55)}to{transform:scaleY(1.150)}}
+.up.go{opacity:1;visibility:visible;pointer-events:none;background:transparent;box-shadow:none;transform:none}.up.go .flames{fill:#ff8a3d}.up.go svg{filter:drop-shadow(0 0 7px #ea580c) drop-shadow(0 1px 1px #8a2f05);animation:launch 1.100s cubic-bezier(.6,-.1,.7,.4) forwards}
+@keyframes launch{0%{transform:none}14%{transform:translate(-1px,5px)}20%{transform:translate(1px,6px)}26%{transform:translate(-1px,6px)}100%{transform:translateY(-110vh)}}
+@media(prefers-reduced-motion:reduce){.flames rect,.up.go svg{animation:none}}
 
 /* ---------- Cursor: the browser's own, redrawn in the theme, so it never lags ---------- */
 html,.svc[data-side="0"]{cursor:url(../assets/cursor/arrow.png) 3 3,auto;cursor:image-set(url(../assets/cursor/arrow.png) 1x,url(../assets/cursor/arrow-2x.png) 2x) 3 3,auto}
@@ -251,7 +256,7 @@ input:not([type=radio]),textarea{cursor:text}
 }
 @media(max-width:640px){
   .said h2{font-size:min(36px,9.200vw);white-space:nowrap}.wall{gap:14px}.set{gap:14px;padding-right:14px}.review{width:308px;padding:24px 24px 22px;border-radius:28px}.hush{width:46px;height:46px}
-  .up{width:48px;height:48px;right:14px;bottom:12px}
+  .up{width:54px;height:54px;right:14px;bottom:12px}.up svg{width:24px}
   h1{font-size:clamp(40px,12.200vw,64px)}.typed{font-size:19px;margin:14px 0 16px}.cta{gap:8px;flex-wrap:nowrap}.cta .btn{padding:0 clamp(12px,4vw,20px);font-size:16px;white-space:nowrap}
   .poster{padding:34px 26px 0;border-radius:34px 34px 0 0}.nums{grid-template-columns:1fr 1fr;gap:22px 16px}.pop{width:calc(100% + 36px);margin-inline:-18px}.back i{width:112%}.back i+i{width:140%}
   .grid{grid-template-columns:1fr}.grid{gap:32px}.work:first-child:nth-last-child(odd) .cover{aspect-ratio:1.300}.cover{aspect-ratio:1.300}
