@@ -47,7 +47,7 @@ window.CONTENT = {
     { title: "AI & Video Tools", items: ["AI-powered content writing", "Synthesia", "HeyGen", "AI-assisted production tools"] }
   ],
 
-  /* Shown until there are projects in the list below. tone: "navy", "blue" or "ice" */
+  /* Types of work. Each one is shown as a card until it has a real project in the list below. tone: "navy", "blue" or "ice" */
   categories: [
     { title: "Corporate & Workplace Training", art: "cone", tone: "ice", about: "Workplace learning and compliance-related course development, including health and safety topics." },
     { title: "Interactive eLearning Modules", art: "cursor", tone: "blue", about: "Storyline, Rise, and Genially modules with interactions, quizzes, navigation, and learner engagement." },
@@ -56,14 +56,24 @@ window.CONTENT = {
     { title: "Visual & UI/UX Design", art: "phone", tone: "blue", about: "Interface layouts, visual assets, and supporting design work." }
   ],
 
-  /* ADD YOUR REAL PROJECTS HERE. As soon as there is one, this list replaces the category cards
-     and visitors get filter buttons and a details pop-up. Copy this block for each project:
-
-     { title: "Project title", cat: "Interactive eLearning Modules",
-       about: "The learning need, your contribution, and the final output.",
-       tools: ["Storyline 360", "Canva"], link: "https://…", image: "assets/my-project.jpg", art: "play", tone: "blue" },
-  */
+  /* YOUR REAL PROJECTS. Copy one block for each project. "cat" must be a title from the list above.
+     about: one or two sentences for the card. more: extra text for the details window (optional).
+     computer and phone: screenshots for the cover. Or use image: "assets/my-project.jpg" for one picture.
+     points, screens, facts, tools and link are optional. */
   projects: [
+    { title: "Effective Techniques for Handling Sales Objections", cat: "Corporate & Workplace Training",
+      about: "A four-lesson Rise 360 course that helps sales teams listen to objections, respond with confidence, and keep the conversation moving.",
+      more: "Many sales conversations stop at “I’m not interested.” This course treats that moment as a starting point. Learners explore five common objections, find the real concern behind them, and practise their replies in realistic situations.",
+      points: ["Follow a customer conversation in a phone chat", "Choose replies in a sales call scenario", "Sort feedback cards and get instant feedback", "Flip, slide, and expand cards to explore each technique"],
+      screens: [
+        { src: "assets/projects/sales-objections/curiosity.webp", text: "Illustrated technique" },
+        { src: "assets/projects/sales-objections/chat.webp", text: "Phone chat" },
+        { src: "assets/projects/sales-objections/sorting.webp", text: "Sorting activity" },
+        { src: "assets/projects/sales-objections/cards.webp", text: "Flip cards" }
+      ],
+      facts: ["Four lessons", "two captioned videos", "SCORM 1.2 package"],
+      tools: ["Articulate Rise 360", "Mighty"],
+      computer: "assets/projects/sales-objections/computer.webp", phone: "assets/projects/sales-objections/phone.webp", tone: "ice" }
   ],
 
   process: [

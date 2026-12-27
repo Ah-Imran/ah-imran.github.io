@@ -140,13 +140,14 @@
     was = y; };
   ["scroll", "resize"].forEach(n => addEventListener(n, () => { tick ||= requestAnimationFrame(place); }, { passive: true })); place();
 
-  /* ---- Portfolio: category cards until real projects are added, then filter and pop-up ---- */
+  /* ---- Portfolio: real projects first, then a card for each type of work without one. Filters appear from two types ---- */
   if (!C.projects.length) {
     put("grid", C.categories.map(UI.category).join(""));
   } else {
-    const all = "All Work", used = C.categories.map(c => c.title).filter(t => C.projects.some(p => p.cat === t));
-    const draw = cat => put("grid", C.projects.map((p, i) => cat === all || p.cat === cat ? UI.project(p, i) : "").join(""));
-    put("filters", [all, ...used].map(UI.filter).join("")); draw(all);
+    const all = "All Work", has = c => C.projects.some(p => p.cat === c.title), used = C.categories.filter(has).map(c => c.title);
+    const draw = cat => put("grid", C.projects.map((p, i) => cat === all || p.cat === cat ? UI.project(p, i) : "").join("") + (cat === all ? C.categories.filter(c => !has(c)).map(UI.category).join("") : ""));
+    if (used.length > 1) put("filters", [all, ...used].map(UI.filter).join(""));
+    draw(all);
     $("filters").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       $("filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -154,7 +155,7 @@
       document.startViewTransition && !calm ? document.startViewTransition(go) : go();
     });
     const dlg = $("dlg");
-    $("grid").addEventListener("click", e => { const c = e.target.closest(".work"); if (c) { put("dlg-body", UI.projectDetail(C.projects[c.dataset.i])); dlg.showModal(); dlg.scrollTop = 0; } });
+    $("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if (c) { put("dlg-body", UI.projectDetail(C.projects[c.dataset.i])); dlg.showModal(); dlg.scrollTop = 0; } });
     $("d-close").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", e => e.target === dlg && dlg.close());
   }
