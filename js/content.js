@@ -48,26 +48,14 @@ window.CONTENT = {
   ],
 
   /* TYPES OF WORK. Each one is a card in Project Portfolio and opens its own page with up to three courses.
-     id: the page address (#work-storyline). label: the second half of the title. scene: the cover picture (about: two lines on the card). tone: "navy", "blue", "ice" or "cobalt".
+     id: the page address (#work-storyline). label: the second half of the title. scene: the cover picture (about: two lines on the card). tone: "navy", "blue" or "ice".
      action: the text on the preview button.
      To add a course, put a block inside "courses":
        { title: "Course title", about: "A short summary.", computer: "assets/projects/my-course/computer.webp", phone: "assets/projects/my-course/phone.webp", link: "https://..." }
-     phone and link are optional. Use image: "assets/projects/my-course.webp" in place of computer for one full picture. */
+     phone and link are optional. Use image: "assets/projects/my-course.webp" in place of computer for one full picture.
+     For several buttons, use links: [{ label: "Name", link: "https://..." }] in place of link. */
   sampleSpaces: false, /* true shows empty course spaces, for planning only. A type without a course has no button. */
   types: [
-    { id: "saas", title: "SaaS Websites", label: "Web Design", art: "layers", scene: "assets/covers/saas.webp", tone: "cobalt", action: "Open Live Demo",
-      about: "Three one-page concept websites, each with its own logo, colours, illustrations, and animation.",
-      courses: [
-        { title: "Flockwork Shift Planning",
-          about: "A concept website for planning shifts in cafés and shops. Staff are birds on telephone wires, one wire for each day. Click a bird and it flies off, then another comes in to cover the shift.",
-          link: "https://ah-imran.github.io/projects/flockwork/", image: "assets/projects/saas/flockwork.webp" },
-        { title: "Undertow Customer Retention",
-          about: "A concept website for spotting customers who are drifting away. As you scroll, the page sinks from a sunrise sky to the seabed, past a shoal of fish, an octopus, and a whale.",
-          link: "https://ah-imran.github.io/projects/undertow/", image: "assets/projects/saas/undertow.webp" },
-        { title: "Cubby Stock Control",
-          about: "A concept website for stock control in small shops. It opens on a live 3D wall of shelves. Click an item to sell it, and the count drops until the shelf is filled again.",
-          link: "https://ah-imran.github.io/projects/cubby/", image: "assets/projects/saas/cubby.webp" }
-      ] },
     { id: "storyline", title: "Articulate Storyline", label: "Interactive Learning", art: "player", scene: "assets/covers/storyline.webp", tone: "ice", action: "Preview Course",
       about: "Learners answer questions, make choices, and get feedback at every step, with custom quizzes, triggers, and SCORM tracking.",
       courses: [] },
@@ -88,6 +76,14 @@ window.CONTENT = {
     { id: "design", title: "Visual & UI/UX Design", label: "Course Visuals", art: "window", scene: "assets/covers/design.webp", tone: "navy", action: "View Design",
       about: "Clean layouts, illustrations, and interfaces that make each screen easy to follow.",
       courses: [
+        { title: "Three SaaS Websites",
+          about: "Three one-page concept websites, each with its own logo, colours, and animation. Flockwork plans staff shifts, Undertow spots customers who are drifting away, and Cubby counts stock on a 3D wall of shelves. Open each one to try it live.",
+          image: "assets/projects/saas/cover.webp",
+          links: [
+            { label: "Flockwork", link: "https://ah-imran.github.io/projects/flockwork/" },
+            { label: "Undertow", link: "https://ah-imran.github.io/projects/undertow/" },
+            { label: "Cubby", link: "https://ah-imran.github.io/projects/cubby/" }
+          ] },
         { title: "Upwit Learning Dashboard",
           about: "A concept LMS dashboard. Learners choose how much time they have, and it plans what to study next from deadlines, quiz results, and course order. It works on a computer, a tablet, or a phone, in light and dark themes.",
           link: "https://ah-imran.github.io/projects/upwit/", action: "Open Live Demo",
