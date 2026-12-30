@@ -11,7 +11,7 @@ window.UI = (() => {
     type: (t, open) => `<article class="work">${open ? `<a class="open" href="#work-${esc(t.id)}" tabindex="-1" aria-hidden="true">${cover(t)}</a>` : cover(t)}<h3 class="pair"><span>${esc(t.title)}</span>${t.label ? `<i></i> <span>${esc(t.label)}</span>` : ""}</h3><p>${esc(t.about)}</p>${open ? `<a class="see" href="#work-${esc(t.id)}">View Work<span class="sr">: ${esc(t.title)}</span>${arrow}</a>` : ""}</article>`,
     /* The page of one type: tabs, a short introduction, then one section for each course */
     typePage(t, types, spaces) {
-      const list = t.courses.slice(0, 3), n = list.length;
+      const list = t.courses.slice(0, 4), n = list.length;
       while (spaces && list.length < 3) list.push(null);
       return `<div class="tabs-bar"><a class="btn ghost go-back" href="#portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All Work</a><div class="tabs" role="navigation" aria-label="Types of work">${(types.length > 1 ? types : []).map(x => `<a href="#work-${esc(x.id)}"${x === t ? ' aria-current="page"' : ""}>${esc(x.title)}</a>`).join("")}</div></div>
         <header class="type-head"><div><h2 id="type-title" tabindex="-1">${esc(t.title)}</h2>${t.label ? `<p class="sub">${esc(t.label)}</p>` : ""}<p class="lead">${esc(t.about)}</p></div>${obj(t.art, "big")}</header>

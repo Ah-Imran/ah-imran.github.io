@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Firstly Online Courses | Concept by Akbor Hussain Imran</title>
+<meta name="description" content="Firstly is a concept course shop with short, practical courses.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23a01c55'/%3E%3Cg transform='translate(11.500 10) scale(.64)'%3E%3Cpath d='M4 60V46a3 3 0 013-3h16V31a3 3 0 013-3h16V16a3 3 0 013-3h12a3 3 0 013 3v41a3 3 0 01-3 3z' fill='%23fff'/%3E%3Ccircle cx='12.500' cy='33.500' r='7.500' fill='%23ffb185'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@700&text=Firstly&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Herr+Von+Muellerhoff&family=Red+Hat+Display:wght@600..900&family=Red+Hat+Text:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="strip">Any three courses for $79. <a href="#paths">See the learning paths</a></p>
+<header class="top" id="top">
+  <a class="logo" href="#home" aria-label="Firstly home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60V46a3 3 0 013-3h16V31a3 3 0 013-3h16V16a3 3 0 013-3h12a3 3 0 013 3v41a3 3 0 01-3 3z" fill="#a01c55"/><circle cx="12.500" cy="33.500" r="7.500" fill="#ff9d68"/></svg>Firstly</a>
+  <form class="find" data-search role="search">
+    <input type="search" id="s" name="q" placeholder="Search courses, teachers or skills" aria-label="Search courses" autocomplete="off" aria-expanded="false" aria-controls="sug" role="combobox" aria-autocomplete="list">
+    <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 100-13 6.500 6.500 0 000 13ZM15.500 15.500 21 21"/></svg></button>
+    <div class="sug" id="sug" hidden></div>
+  </form>
+  <div class="tools">
+    <a class="mylink" href="#learning">My learning</a>
+    <a class="ic" id="hearts" href="#saved" aria-label="Saved courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.500A4.200 4.200 0 0112 7a4.200 4.200 0 018 2.500C20 15 12 20 12 20z"/></svg><b hidden>0</b></a>
+    <a class="ic" id="bag" href="#cart" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4H5l2.200 11h10.300L20 7.500H6M8.500 19.500h.01M16.500 19.500h.01"/></svg><b id="count" hidden>0</b></a>
+    <button class="ic burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<nav class="cats" id="nav" aria-label="Main"></nav>
+<main id="main" tabindex="-1"></main>
+<footer class="foot">
+  <div class="cols">
+    <div><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60V46a3 3 0 013-3h16V31a3 3 0 013-3h16V16a3 3 0 013-3h12a3 3 0 013 3v41a3 3 0 01-3 3z" fill="#fff"/><circle cx="12.500" cy="33.500" r="7.500" fill="#ffb185"/></svg>Firstly</span><p>Short, practical courses for people starting something new.</p><button class="btn white" type="button" data-random>Watch a free lesson</button></div>
+    <nav aria-label="Categories" id="ftopics"></nav>
+    <nav aria-label="Learn"><h3>Learn</h3><a href="#courses">All courses</a><a href="#paths">Learning paths</a><a href="#workshops">Live workshops</a><a href="#blog">Blog</a><a href="#learning">My learning</a></nav>
+    <nav aria-label="Firstly"><h3>Firstly</h3><a href="#people">Teachers</a><a href="#teams">For teams</a><a href="#pricing">Pricing</a><a href="#help">Help</a></nav>
+  </div>
+  <p class="fine">Firstly is a fictional brand, made as a design concept. The courses, teachers, workshops, blog posts and prices are samples, and no order is real. The people in the photos are models with no link to Firstly. Most photos are from Unsplash.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

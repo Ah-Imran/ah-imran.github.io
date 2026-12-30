@@ -47,7 +47,7 @@ window.CONTENT = {
     { title: "AI & Video Tools", items: ["AI-powered content writing", "Synthesia", "HeyGen", "AI-assisted production tools"] }
   ],
 
-  /* TYPES OF WORK. Each one is a card in Project Portfolio and opens its own page with up to three courses.
+  /* TYPES OF WORK. Each one is a card in Project Portfolio and opens its own page with up to four courses.
      id: the page address (#work-storyline). label: the second half of the title. scene: the cover picture (about: two lines on the card). tone: "navy", "blue" or "ice".
      action: the text on the preview button.
      To add a course, put a block inside "courses":
@@ -84,6 +84,10 @@ window.CONTENT = {
             { label: "Undertow", link: "https://ah-imran.github.io/projects/undertow/" },
             { label: "Cubby", link: "https://ah-imran.github.io/projects/cubby/" }
           ] },
+        { title: "Firstly Online Course Shop",
+          about: "A concept website for selling online courses, with its own logo and berry and peach branding. Visitors can search and filter 21 courses, answer three questions to find the right one, fill a cart, take lessons, and earn a certificate.",
+          link: "https://ah-imran.github.io/projects/firstly/", action: "Open Live Demo",
+          computer: "assets/projects/firstly/computer.webp", phone: "assets/projects/firstly/phone.webp", tone: "ice" },
         { title: "Upwit Learning Dashboard",
           about: "A concept LMS dashboard. Learners choose how much time they have, and it plans what to study next from deadlines, quiz results, and course order. It works on a computer, a tablet, or a phone, in light and dark themes.",
           link: "https://ah-imran.github.io/projects/upwit/", action: "Open Live Demo",
